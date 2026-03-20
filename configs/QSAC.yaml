@@ -1,0 +1,60 @@
+env: 
+  name: Pendulum-v1
+  # max_episode_steps:
+  # kwargs:
+  #   continuous: true
+
+train: 
+  run_name: QSAC_Pendulum 
+  total_timesteps: 50000
+  memory_size: 10000
+  batch_size: 32 
+  optimizer: 
+    name: Adam 
+    actor_lr: 0.0003 
+    critic_lr: 0.0005 
+  learning_start: 1000 
+  tau: 0.005 
+  gamma: 0.99 
+  alpha: 0.2 
+  show_tb: true 
+  device: auto 
+
+  QPU_device: lightning.qubit
+  torch_device: "cpu"
+  qnn_layers: 2
+  qnn_type  : PoolingVQC
+  pooling_type: mod_c_standard
+  rsample: true 
+
+  prenet_size_actor: null
+  postnet_size_actor: null
+  hidden_size_critic: [32, 32]
+
+  hidden_act_cri: "ReLU"
+  hidden_act_pre_actor: "ReLU"
+  hidden_act_post_actor: "ReLU"
+
+  output_act_cri: "Linear"
+  output_act_pre_actor: "Linear"
+  output_act_post_actor: "Linear"
+  
+eval:
+  eval_every: 1000
+  save_every: 1000
+  log_every: 1000
+  eval_episodes: 10
+
+normalizer:
+  normalize_obs: false
+  obs_norm_clip: 10.0
+  obs_norm_epsilon: 1.0e-8
+
+dir:
+  root: .
+  log: ${dir.root}/logs/log/Quantum/${env.name}
+  ckpt: ${dir.root}/results/checkpoints/Quantum/${env.name}
+  model: ${dir.root}/results/models/Quantum/${env.name}
+  best: ${dir.root}/results/best/Quantum/${env.name}
+  tensorboard: ${dir.root}/logs/tensorboard_logs/Quantum/${env.name}
+

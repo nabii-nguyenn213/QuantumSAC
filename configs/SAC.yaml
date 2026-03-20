@@ -1,0 +1,44 @@
+env:
+  name: LunarLander-v3
+  max_episode_steps: 1000
+  kwargs:
+    continuous: true
+
+train:
+  run_name: SAC_LunarLanderContinuous
+  total_timesteps: 300000
+  memory_size: 200000
+  batch_size: 128
+  optimizer:
+    name: Adam
+    actor_lr: 0.0003
+    critic_lr: 0.0003
+  learning_start: 2000
+  tau: 0.005
+  gamma: 0.99
+  alpha: 0.2
+  show_tb: true
+  device: auto
+  hidden_size_actor: [256, 256]
+  hidden_size_critic: [256, 256]
+  seed: 42
+  gradient_step: 1
+
+eval:
+  eval_every: 5000
+  save_every: 5000
+  log_every: 1000
+  eval_episodes: 5
+
+normalizer:
+  normalize_obs: true
+  obs_norm_clip: 10.0
+  obs_norm_epsilon: 1.0e-8
+
+dir:
+  root: .
+  log: ${dir.root}/logs/log/Classical/${env.name}
+  ckpt: ${dir.root}/results/checkpoints/Classical/${env.name}
+  model: ${dir.root}/results/models/Classical/${env.name}
+  best: ${dir.root}/results/best/Classical/${env.name}
+  tensorboard: ${dir.root}/logs/tensorboard_logs/Classical/${env.name}
