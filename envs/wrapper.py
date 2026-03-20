@@ -11,11 +11,11 @@ class ReturnWrapper(gym.Wrapper):
 
         if terminated or truncated:
             info["episodic_return"] = self.total_reward
+            self.total_reward = 0.0
         else:
             info["episodic_return"] = None
 
         return obs, reward, terminated, truncated, info
 
     def reset(self, **kwargs):
-        self.total_reward = 0.0
         return self.env.reset(**kwargs)
