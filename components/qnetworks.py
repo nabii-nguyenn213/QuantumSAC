@@ -89,7 +89,7 @@ def getVQC(n_qubits, qnn_layers, qnn_type, pooling_type="mod_c_standard"):
     else : 
         raise ValueError(f"Unsupported qnn_type {qnn_type}")
 
-class HybirdModel(nn.Module): 
+class HybridModel(nn.Module): 
     def __init__(self, input_dim, output_dim, qnn_layers, qnn_type, 
                  pooling_type=None, QPU_device="default.qubit", torch_device="cpu", 
                  prenet_size:None|List[int]=None, hidden_pre_act="ReLU", out_pre_act="Linear", 
@@ -137,15 +137,19 @@ class QuantumSquashedGaussianActor(nn.Module):
                  postnet_size:None|List[int]=None, hidden_post_act="Linear", out_post_act="Linear"): 
         super().__init__()
         self.rsample = rsample 
-        self.actor_net = HybirdModel(input_dim=state_dim, output_dim=2*action_dim, qnn_layers=qnn_layers, 
+        self.actor_net = HybridModel(input_dim=state_dim, output_dim=2*action_dim, qnn_layers=qnn_layers, 
                                      qnn_type=qnn_type, pooling_type=pooling_type, QPU_device=QPU_device, torch_device=torch_device, 
                                      prenet_size=prenet_size, hidden_pre_act=hidden_pre_act, out_pre_act=out_pre_act, 
                                      postnet_size=postnet_size, hidden_post_act=hidden_post_act, out_post_act=out_post_act)
         self.action_lim=action_lim
 
     def distribution(self, obs): 
-        action_mean, action_std = self.actor_net(obs).chunk(2, dim=-1)
-        action_std = torch.clamp(F.softplus(action_std), 1e-6, 10) 
+        # action_mean, action_std = self.actor_net(obs).chunk(2, dim=-1)
+        # action_std = torch.clamp(F.softplus(action_std), 1e-6, 10) 
+        obs = torch.tanh(obs) * math.pi
+        action_mean, log_std = self.actor_net(obs).chunk(2, dim=-1)
+        log_std = torch.clamp(log_std, -5, 1)
+        action_std = torch.exp(log_std)
         return action_mean, action_std, Normal(action_mean, action_std)
 
     def log_pi_from_distribution(self, action_distribution, action): 
