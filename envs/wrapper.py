@@ -18,4 +18,5 @@ class ReturnWrapper(gym.Wrapper):
         return obs, reward, terminated, truncated, info
 
     def reset(self, **kwargs):
+        self.total_reward = 0
         return self.env.reset(**kwargs)
