@@ -5,12 +5,12 @@ class QSACCriticAgent(QSACAgent):
     def __init__(self, config): 
         super().__init(config)
 
-        self.prenet_size_critic     = config["train"].get("prenet_size_critic", None)
-        self.postnet_size_critic    = config["train"].get("postnet_size_critic", None)
-        self.hidden_size_actor    = config["train"].get("hidden_size_actor", [64, 64])
+        self.prenet_size_critic  = config["train"].get("prenet_size_critic", None)
+        self.postnet_size_critic = config["train"].get("postnet_size_critic", None)
+        self.hidden_size_actor   = config["train"].get("hidden_size_actor", [64, 64])
 
-        self.hidden_act_actor        = config["train"].get("hidden_act_actor", "ReLU")
-        self.output_act_actor        = config["train"].get("output_act_actor", "Linear")
+        self.hidden_act_actor    = config["train"].get("hidden_act_actor", "ReLU")
+        self.output_act_actor    = config["train"].get("output_act_actor", "Linear")
 
         self.hidden_act_pre_cri  = config["train"].get("hidden_act_pre_cri", "ReLU")
         self.hidden_act_post_cri = config["train"].get("hidden_act_post_cri", "ReLU")
