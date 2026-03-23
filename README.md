@@ -34,6 +34,42 @@ python utils/verify_setup.py
 ```
 
 ## Usage 
+- You can train SAC/QSAC agent by running the following command 
+```bash
+# Example Usage
+python main.py --type quantum --env LunarLander-v3 --config configs/QSAC.yaml
+```
+- `--type` : Training with SAC agent or QSAC agent
+    - Values : Classical, Quantum (case insensitive)
+    - Default value : Classical
+- `--env` : Any supported Gymnasium environment 
+    - Default value : `env_name` in configuration file. 
+- `--config` : Config file path 
+    - Default value : `configs/SAC.yaml` or `configs/QSAC.yaml` depends on `--type`
+
+### Description of Configuration Parameters
+
+| Parameter        | Description                             | Example Value   |
+| ---------------- | --------------------------------------- | --------------- |
+| `reward_scaler`  | Scaling factor applied to rewards.      | `1.0`           |
+| `action_lim`     | Maximum action magnitude.               | `1.0`           |
+| `memory_size`    | Replay buffer capacity.                 | `200000`        |
+| `learning_start` | Steps collected before training starts. | `5000`          |
+| `tau`            | Soft target update rate.                | `0.005`         |
+| `gamma`          | Reward discount factor.                 | `0.99`          |
+| `alpha`          | Entropy coefficient.                    | `0.2`           |
+| `auto_entropy`   | Enables automatic entropy tuning.       | `true`          |
+| `qnn_layers`     | Number of quantum circuit layers.       | `3`             |
+| `qnn_type`       | Quantum network architecture.           | `PoolingVQC`    |
+| `pooling_type`   | Quantum pooling strategy.               | `mod_c_partial` |
+| `normalize_obs`  | Enables observation normalization.      | `true`          |
+
+### Tensorboard 
+- Training results can be visualized using TensorBoard:
+```bash
+# Exmaple Usage
+tensorboard --logdir=logs/tensorboard_logs/Quantum/LunarLander-v3/QSAC_LunarLander_20260323_045445
+```
 
 ## Environment Tested 
 - [x] LunarLander-v3 (C) 
