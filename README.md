@@ -34,6 +34,7 @@ python utils/verify_setup.py
 ```
 
 ## Usage 
+### Train
 - You can train SAC/QSAC agent by running the following command 
 ```bash
 # Example Usage
@@ -70,6 +71,7 @@ python main.py --type quantum --env LunarLander-v3 --config configs/QSAC.yaml
 # Exmaple Usage
 tensorboard --logdir=logs/tensorboard_logs/Quantum/LunarLander-v3/QSAC_LunarLander_20260323_045445
 ```
+### Demonstrate
 
 ## Environment Tested 
 - [x] LunarLander-v3 (C) 
