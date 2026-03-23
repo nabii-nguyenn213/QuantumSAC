@@ -81,6 +81,8 @@ class CriticNetwork(nn.Module):
         self.criticnet = MLP(layer_dims=layer_dims, hidden_act=hidden_act, output_act=output_act)
     
     def forward(self, obs:torch.Tensor, act:torch.Tensor): 
+        if act.ndim == 1: 
+            act = torch.unsqueeze(act, dim=1)
         x = torch.cat([obs, act], dim=1)
         return self.criticnet(x)
 

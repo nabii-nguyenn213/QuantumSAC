@@ -23,7 +23,7 @@ from utils.helper import ensure_dir
 
 
 class Logger:
-    def __init__(self, config, run_name="ClassicalSAC", config_to_save=None):
+    def __init__(self, config, logdir=None, run_name="ClassicalSAC", config_to_save=None):
         self.config = config
         self.config_to_save = self._freeze_config(
             config if config_to_save is None else config_to_save
@@ -33,7 +33,7 @@ class Logger:
         self.start_time = time.time()
         self.best_eval_return = float("-inf")
 
-        self.log_dir = str(config["dir"]["log"])
+        self.log_dir = str(config["dir"]["log"]) if logdir is None else logdir
         self.tb_dir = str(config["dir"]["tensorboard"])
         self.show_tb = bool(config["train"]["show_tb"]) if "show_tb" in config["train"] else False
 

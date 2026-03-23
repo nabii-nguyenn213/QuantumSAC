@@ -15,7 +15,7 @@ class SACAgent:
         self.gamma = config["train"]["gamma"]
         self.tau   = config["train"]["tau"]
         self.alpha = config["train"]["alpha"]
-        env_kwargs = config["env"]["kwargs"] or {}
+        env_kwargs = config["env"].get("kwargs", {}) or {}
         obs_dim, act_dim = getObsActDim(config["env"]["name"], **env_kwargs)
         hidden_size_actor = config["train"]["hidden_size_actor"]
         hidden_size_critic = config["train"]["hidden_size_critic"]
@@ -130,7 +130,7 @@ class SACAgent:
         }, self.config["dir"]["model"])
 
     def load_model(self, path): 
-        model = torch.load(path, map_location=self.device)
+        model = torch.load(path, map_location=self.device, weights_only=False)
         self.net.load_state_dict(model["actor_critic_nets"])
         self.target_critic1.load_state_dict(model["target_critic1"])
         self.target_critic2.load_state_dict(model["target_critic2"])

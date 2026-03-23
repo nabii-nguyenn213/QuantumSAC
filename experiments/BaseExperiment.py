@@ -28,7 +28,6 @@ class BaseExperiment(ABC):
         self.env_id = self._get("env.name")
         if self.env_id is None:
             raise ValueError("config['env']['name'] is required")
-
         # -----------------------------
         # Train config
         # -----------------------------
@@ -153,6 +152,7 @@ class BaseExperiment(ABC):
     def _init_logger(self):
         self.logger = Logger(
             self.config,
+            logdir=self.log_dir, 
             run_name=self.run_name,
             config_to_save=self._build_config_snapshot(),
         )

@@ -4,6 +4,7 @@ import numpy as np
 from omegaconf import OmegaConf
 import gymnasium as gym 
 from gymnasium.spaces import Box, Discrete 
+from components.pooling import _compute_final_active_wires
 
 def loadConfig(configDir=None): 
     if configDir is None:
@@ -45,6 +46,19 @@ def getActionLimit(env_name, **kwargs):
     finally:
         env.close()
 
+def count_active_params(model, active_wires): 
+    total = 0 
+    for name, param in model.named_parameters():
+        if not param.requires_grad:
+            continue
+        shape = param.shape
+        # assume last dimension corresponds to qubits
+        if len(shape) > 0 and shape[-1] >= max(active_wires) + 1:
+            active_param = param[..., active_wires]
+            total += active_param.numel()
+        else:
+            total += param.numel()
+    return total
 
 def get_device(): 
     return "cuda" if torch.cuda.is_available() else "cpu"
