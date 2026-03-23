@@ -15,9 +15,9 @@ def get_args():
 
 if __name__ == "__main__":
     args = get_args()
-    train_type = args.type 
-    if args.config is None: 
-        configDir = "configs/SAC.yaml" if train_type == "Classical" else "configs/QSAC.yaml"
+    train_type = args.type
+    if args.config is None:
+        configDir = "configs/QSAC.yaml" if train_type.lower() == "classical" else "configs/QSAC.yaml"
     else: 
         configDir = args.config
     config = loadConfig(configDir=configDir)
@@ -31,6 +31,6 @@ if __name__ == "__main__":
         exp = QuantumSACExperiment(config)
         exp.run()
     else: 
-        raise ValueError(f"Only support '--type' == 'quantum' or 'classical' found {train_type}")
+        raise ValueError(f"Unsupported train type {train_type}")
     end_time = time.perf_counter() - start_time
     print(f"Total runtime : {end_time}s")

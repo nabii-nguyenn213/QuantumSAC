@@ -2,9 +2,12 @@ import os
 import numpy as np
 import torch
 from experiments.BaseExperiment import BaseExperiment
-from agents.QSAC import QSACActorAgent
 from components.replaybuffer import ReplayBuffer
 from envs.env import make_env
+
+from agents.QSAC_Actor import QSACActorAgent
+from agents.QSAC_Critic import QSACCriticAgent
+from agents.FullQSAC import QSACAgent
 
 class QuantumSACExperiment(BaseExperiment):
     def __init__(self, config):
@@ -26,7 +29,7 @@ class QuantumSACExperiment(BaseExperiment):
             "QuantumSACExperiment currently expects continuous 1D Box action space."
         self.obs_dim = self.env.observation_space.shape[0]
         self.act_dim = self.env.action_space.shape[0]
-        self.agent = QSACActorAgent(self.config)
+        self.agent = QSACActorAgent(self.config) # FIX : change agent to train with Actor/Critic/ActorCritic
         self.replay_buffer = ReplayBuffer(
             max_size=self.memory_size,
             obs_shape=self.env.observation_space.shape,

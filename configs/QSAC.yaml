@@ -37,7 +37,7 @@ train:
   pooling_type: mod_c_partial
   rsample: true 
 
-  prenet_size_actor: [16, 4]
+  prenet_size_actor: [8]
   postnet_size_actor: [32]
   hidden_size_critic: [256, 256]
 
