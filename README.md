@@ -45,7 +45,7 @@ python main.py --agent quantum --mode Actor --env LunarLander-v3 --config config
         - `Classical` : SAC agent
         - `Quantum` : QSAC agent
     - Default value : `Classical`
-- `--mode` : Select the training mode: QuantumActor, QuantumCritic, or the full QSAC model.
+- `--mode` : Select the training mode for QSAC agent
     - Values : 
         - `Actor`: train QSAC with Quantum Actor
         - `Critic`: train QSAC with Quantum Critic 
