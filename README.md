@@ -28,7 +28,7 @@ conda create -n qsac python=3.11.14
 conda activate qsac
 pip install -r requirements.txt
 ```
-- **Verify Setup** : After installing the dependencies, run the following command to verify that the environment is configured correctly:
+- **Verify Setup**(Optional) : After installing the dependencies, run the following command to verify that the environment is configured correctly:
 ```bash 
 python utils/verify_setup.py
 ```
