@@ -107,7 +107,7 @@ def check_torch() -> bool:
 
         x = torch.randn(3, 3)
         y = x @ x
-        print(f"✓ Torch tensor op OK, output shape = {tuple(y.shape)}")
+        print("✓ Torch tensor op OK")
         return True
     except Exception as e:
         print(f"✗ PyTorch check failed -> {e}")
@@ -128,7 +128,7 @@ def check_pennylane() -> bool:
             return qml.probs(wires=[0, 1])
 
         probs = circuit()
-        print(f"✓ PennyLane circuit executed, probs = {probs}")
+        print("✓ PennyLane circuit executed")
         return True
     except Exception as e:
         print(f"✗ PennyLane check failed -> {e}")
