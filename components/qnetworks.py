@@ -311,7 +311,6 @@ class ActorQuantumDoubleQCriticNet(BaseDoubleQActorCriticNet):
             hidden_post_act=hidden_post_act, out_post_act=out_post_act
         )
 
-
 class QuantumActorQuantumDoubleQCritic(BaseDoubleQActorCriticNet):
     def __init__(
         self, obs_dim, act_dim, action_lim, qnn_layers, qnn_type, pooling_type=None,

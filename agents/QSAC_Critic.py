@@ -64,4 +64,3 @@ class QSACCriticAgent(QSACAgent):
                 self.alpha_optimizer = None
         else: 
             raise ValueError(f'Unsupported optimizer {self.config["train"]["optimizer"]["name"]}')
-

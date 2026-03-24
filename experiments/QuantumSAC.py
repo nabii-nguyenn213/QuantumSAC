@@ -7,7 +7,7 @@ from envs.env import make_env
 
 from agents.QSAC_Actor import QSACActorAgent
 from agents.QSAC_Critic import QSACCriticAgent
-from agents.FullQSAC import QSACAgent
+from agents.FullQSAC import FullQSACAgent
 
 class QuantumSACExperiment(BaseExperiment):
     def __init__(self, config):
@@ -29,13 +29,15 @@ class QuantumSACExperiment(BaseExperiment):
             "QuantumSACExperiment currently expects continuous 1D Box action space."
         self.obs_dim = self.env.observation_space.shape[0]
         self.act_dim = self.env.action_space.shape[0]
-        hybrid = config["train"].get("hybrid", "Actor") 
-        if hybrid.lower() == "actor": 
+        mode = config["train"].get("mode", "Actor") 
+        if mode.lower() == "actor": 
             self.agent = QSACActorAgent(self.config)
-        elif hybrid.lower() == "critic": 
+        elif mode.lower() == "critic": 
             self.agent = QSACCriticAgent(self.config) 
-        else: # FullQSAC 
-            self.agent = QSACAgent(self.config)
+        elif mode.lower() == "actorcritic":
+            self.agent = FullQSACAgent(self.config)
+        else : 
+            raise ValueError(f"Unsupported `mode`: {mode}")
         self.replay_buffer = ReplayBuffer(
             max_size=self.memory_size,
             obs_shape=self.env.observation_space.shape,
