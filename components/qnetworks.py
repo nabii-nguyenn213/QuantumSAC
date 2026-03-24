@@ -5,7 +5,7 @@ import torch.nn.functional as F
 from torch.distributions import Normal
 import pennylane as qml 
 from typing import List 
-from components.networks import MLP, CriticNetwork, ActorNetwork
+from components.networks import MLP, CriticNetwork, ActorNetwork, BaseDoubleQActorCriticNet
 from components.pooling import _compute_final_active_wires, ModPoolingBlock
 
 def layer_init(layer, init_type='default', nonlinearity='relu', w_scale=1.0):
@@ -146,9 +146,11 @@ class HybridModel(nn.Module):
             self.postnet = layer_init(nn.Linear(q_out_dim, output_dim), init_type="kaiming_normal_", w_scale=1e-3)
     
     def forward(self, x): 
-        if self.prenet is not None: 
-            x = self.prenet(x) 
+        if self.prenet is not None:
+            x = x.to(next(self.prenet.parameters()).device)
+            x = self.prenet(x)        
         x = self.qlayer(x) 
+        x = x.to(next(self.postnet.parameters()).device)
         x = self.postnet(x)
         return x
 
@@ -254,30 +256,91 @@ class QuantumActorDoubleQCriticNet(nn.Module):
         q2 = self.critic2(obs, act)
         return q1, q2
 
-class ActorQuantumDoubleQCriticNet(nn.Module): 
-    def __init__(self, obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=None, 
-                 QPU_device="default.qubit", torch_device="cpu",
-                 prenet_size:None|List[int]=None, hidden_pre_act="ReLU", out_pre_act="Linear", 
-                 postnet_size:None|List[int]=None, hidden_post_act="Linear", out_post_act="Linear", 
-                 hidden_size_actor:List[int]=None, hidden_act_actor="ReLU", out_act_actor="Linear"
-                 ): 
+class QuantumActorDoubleQCriticNet(BaseDoubleQActorCriticNet):
+    def __init__(
+        self, obs_dim, act_dim, action_lim, qnn_layers, qnn_type, pooling_type=None,
+        QPU_device="default.qubit", torch_device="cpu", rsample=False,
+        prenet_size: None | List[int] = None, hidden_pre_act="ReLU", out_pre_act="Linear",
+        postnet_size: None | List[int] = None, hidden_post_act="Linear", out_post_act="Linear",
+        hidden_size_cri: List[int] = None, hidden_act_cri="ReLU", out_act_cri="Linear"
+    ):
         super().__init__()
-        self.actor = ActorNetwork(obs_dim=obs_dim, act_dim=act_dim, hidden_size=hidden_size_actor, hidden_act=hidden_act_actor, output_act=out_act_actor)
-        self.critic1 = QuantumHybridCritic(obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type, QPU_device=QPU_device, torch_device=torch_device, 
-                                           prenet_size=prenet_size, hidden_pre_act=hidden_pre_act, out_pre_act=out_pre_act, 
-                                           postnet_size=postnet_size, hidden_post_act=hidden_post_act, out_post_act=out_post_act)
-        self.critic2 = QuantumHybridCritic(obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type, QPU_device=QPU_device, torch_device=torch_device, 
-                                           prenet_size=prenet_size, hidden_pre_act=hidden_pre_act, out_pre_act=out_pre_act, 
-                                           postnet_size=postnet_size, hidden_post_act=hidden_post_act, out_post_act=out_post_act)
+        self.actor = QuantumHybridActor(
+            obs_dim, act_dim, qnn_layers, qnn_type, action_lim=action_lim,
+            pooling_type=pooling_type, QPU_device=QPU_device, torch_device=torch_device,
+            rsample=rsample, prenet_size=prenet_size, hidden_pre_act=hidden_pre_act,
+            out_pre_act=out_pre_act, postnet_size=postnet_size,
+            hidden_post_act=hidden_post_act, out_post_act=out_post_act
+        )
+        self.critic1 = CriticNetwork(
+            obs_dim, act_dim, hidden_size=hidden_size_cri,
+            hidden_act=hidden_act_cri, output_act=out_act_cri
+        )
+        self.critic2 = CriticNetwork(
+            obs_dim, act_dim, hidden_size=hidden_size_cri,
+            hidden_act=hidden_act_cri, output_act=out_act_cri
+        )
 
-    def sample_action(self, obs):
-        action, log_pi, action_mean = self.actor.sample(obs)
-        return action, log_pi, action_mean
 
-    def act_deterministic(self, obs):
-        return self.actor.act_deterministic(obs)
+class ActorQuantumDoubleQCriticNet(BaseDoubleQActorCriticNet):
+    def __init__(
+        self, obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=None,
+        action_lim=1.0, QPU_device="default.qubit", torch_device="cpu",
+        prenet_size: None | List[int] = None, hidden_pre_act="ReLU", out_pre_act="Linear",
+        postnet_size: None | List[int] = None, hidden_post_act="Linear", out_post_act="Linear",
+        hidden_size_actor: List[int] = None, hidden_act_actor="ReLU", out_act_actor="Linear"
+    ):
+        super().__init__()
+        self.actor = ActorNetwork(
+            obs_dim=obs_dim, act_dim=act_dim, action_lim=action_lim,
+            hidden_size=hidden_size_actor, hidden_act=hidden_act_actor,
+            output_act=out_act_actor
+        )
+        self.critic1 = QuantumHybridCritic(
+            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type,
+            QPU_device=QPU_device, torch_device=torch_device,
+            prenet_size=prenet_size, hidden_pre_act=hidden_pre_act,
+            out_pre_act=out_pre_act, postnet_size=postnet_size,
+            hidden_post_act=hidden_post_act, out_post_act=out_post_act
+        )
+        self.critic2 = QuantumHybridCritic(
+            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type,
+            QPU_device=QPU_device, torch_device=torch_device,
+            prenet_size=prenet_size, hidden_pre_act=hidden_pre_act,
+            out_pre_act=out_pre_act, postnet_size=postnet_size,
+            hidden_post_act=hidden_post_act, out_post_act=out_post_act
+        )
 
-    def getQvalues(self, obs, act):
-        q1 = self.critic1(obs, act)
-        q2 = self.critic2(obs, act)
-        return q1, q2
+
+class QuantumActorQuantumDoubleQCritic(BaseDoubleQActorCriticNet):
+    def __init__(
+        self, obs_dim, act_dim, action_lim, qnn_layers, qnn_type, pooling_type=None,
+        QPU_device="default.qubit", torch_device="cpu", rsample=False,
+        prenet_size_actor=None, hidden_pre_act_actor="ReLU", out_pre_act_actor="Linear",
+        postnet_size_actor=None, hidden_post_act_actor="ReLU", out_post_act_actor="Linear",
+        prenet_size_critic=None, hidden_pre_act_critic="ReLU", out_pre_act_critic="Linear",
+        postnet_size_critic=None, hidden_post_act_critic="ReLU", out_post_act_critic="Linear"
+    ):
+        super().__init__()
+        self.actor = QuantumHybridActor(
+            obs_dim, act_dim, qnn_layers, qnn_type, action_lim=action_lim,
+            pooling_type=pooling_type, QPU_device=QPU_device, torch_device=torch_device,
+            rsample=rsample, prenet_size=prenet_size_actor,
+            hidden_pre_act=hidden_pre_act_actor, out_pre_act=out_pre_act_actor,
+            postnet_size=postnet_size_actor, hidden_post_act=hidden_post_act_actor,
+            out_post_act=out_post_act_actor
+        )
+        self.critic1 = QuantumHybridCritic(
+            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type,
+            QPU_device=QPU_device, torch_device=torch_device,
+            prenet_size=prenet_size_critic, hidden_pre_act=hidden_pre_act_critic,
+            out_pre_act=out_pre_act_critic, postnet_size=postnet_size_critic,
+            hidden_post_act=hidden_post_act_critic, out_post_act=out_post_act_critic
+        )
+        self.critic2 = QuantumHybridCritic(
+            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type,
+            QPU_device=QPU_device, torch_device=torch_device,
+            prenet_size=prenet_size_critic, hidden_pre_act=hidden_pre_act_critic,
+            out_pre_act=out_pre_act_critic, postnet_size=postnet_size_critic,
+            hidden_post_act=hidden_post_act_critic, out_post_act=out_post_act_critic
+        )

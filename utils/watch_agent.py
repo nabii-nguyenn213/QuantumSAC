@@ -6,7 +6,6 @@ import numpy as np
 from utils.helper import loadConfig
 from components.normalizer import MeanStdNormalizer
 from envs.env import make_env_human
-from agents.QSAC import QSACActorAgent 
 from agents.SAC import SACAgent
 
 def get_args(): 

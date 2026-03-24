@@ -29,7 +29,13 @@ class QuantumSACExperiment(BaseExperiment):
             "QuantumSACExperiment currently expects continuous 1D Box action space."
         self.obs_dim = self.env.observation_space.shape[0]
         self.act_dim = self.env.action_space.shape[0]
-        self.agent = QSACActorAgent(self.config) # FIX : change agent to train with Actor/Critic/ActorCritic
+        hybrid = config["train"].get("hybrid", "Actor") 
+        if hybrid.lower() == "actor": 
+            self.agent = QSACActorAgent(self.config)
+        elif hybrid.lower() == "critic": 
+            self.agent = QSACCriticAgent(self.config) 
+        else: # FullQSAC 
+            self.agent = QSACAgent(self.config)
         self.replay_buffer = ReplayBuffer(
             max_size=self.memory_size,
             obs_shape=self.env.observation_space.shape,

@@ -8,6 +8,7 @@ env:
 
 train: 
   run_name: QSAC_LunarLander 
+  hybrid: Critic # Actor/Critic/None[fullQSAC]
   total_timesteps: 300000
   memory_size: 200000
   batch_size: 32
@@ -37,6 +38,7 @@ train:
   pooling_type: mod_c_partial
   rsample: true 
 
+  # For QActor 
   prenet_size_actor: [8]
   postnet_size_actor: [32]
   hidden_size_critic: [256, 256]
@@ -48,7 +50,20 @@ train:
   output_act_cri: "Linear"
   output_act_pre_actor: "Linear"
   output_act_post_actor: "Linear"
-  
+
+  # For QCritic
+  prenet_size_critic: [32, 8]
+  postnet_size_critic: [32] 
+  hidden_size_actor: [256, 256] 
+
+  hidden_act_actor: "ReLU" 
+  output_act_actor: "Linear" 
+
+  hidden_act_pre_cri: "ReLU" 
+  hidden_act_post_cri: "ReLU" 
+  output_act_pre_cri: "Linear" 
+  output_act_post_cri: "Linear"
+
 eval:
   eval_every: 5000
   save_every: 10000

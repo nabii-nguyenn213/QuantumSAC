@@ -3,6 +3,7 @@
 import math
 import torch 
 import torch.nn as nn 
+from torch.distributions import Normal 
 
 activations = {
     "Linear"    : nn.Identity(), 
@@ -32,18 +33,17 @@ class MLP(nn.Module):
         self.mlp = nn.Sequential(*layers) 
 
     def forward(self, x): 
-        for layer in self.mlp: 
-            x = layer(x) 
-        return x 
-
+        return self.mlp(x)
+        
 class ActorNetwork(nn.Module): 
-    def __init__(self, obs_dim:int, act_dim:int, hidden_size=[32, 32], hidden_act="ReLU", output_act="Linear"): 
+    def __init__(self, obs_dim:int, act_dim:int, action_lim=1.0, hidden_size=[32, 32], hidden_act="ReLU", output_act="Linear"): 
         super().__init__()
         layer_dims = [obs_dim, *hidden_size]
         self.net = MLP(layer_dims=layer_dims, hidden_act=hidden_act, output_act=output_act) 
         # Head 
         self.mu = nn.Linear(layer_dims[-1], act_dim)
         self.log_std = nn.Linear(layer_dims[-1], act_dim)
+        self.action_lim = action_lim
     
     def forward(self, obs:torch.Tensor): 
         h = self.net(obs) 
@@ -55,23 +55,19 @@ class ActorNetwork(nn.Module):
     @torch.no_grad()
     def act_deterministic(self, obs:torch.Tensor): 
         mu, _ = self.forward(obs)
-        return torch.tanh(mu)
+        return torch.tanh(mu) * self.action_lim
 
     def sample(self, obs:torch.Tensor): 
         mu, log_std = self.forward(obs) 
         std = torch.exp(log_std) 
-        noise = torch.randn_like(mu) 
-        u = mu + std * noise 
-        a = torch.tanh(u) 
-        # Gaussian log-prob of u 
-        # log N(u; mu, std) = -0.5 * [((u-mu)/std)^2 + 2logstd + log(2pi)]
-        log_prob_u = -0.5 * (((u - mu) / (std + EPS)) ** 2 + 2.0 * log_std + math.log(2.0 * math.pi))
-        log_prob_u = log_prob_u.sum(dim=-1, keepdim=True)  # (B, 1)
-        # Tanh correction: log|det(da/du)| = sum log(1 - tanh(u)^2)
-        log_det_jacobian = torch.log(1.0 - a.pow(2) + EPS).sum(dim=-1, keepdim=True)  # (B, 1)
-        # log_pi(a|s)
-        log_prob = log_prob_u - log_det_jacobian  # (B, 1)
-        mu_action = torch.tanh(mu)
+        dist = Normal(mu, std) 
+        u = dist.rsample() 
+        a_tanh = torch.tanh(u) 
+        a = a_tanh * self.action_lim
+        log_prob_u = dist.log_prob(u).sum(dim=-1, keepdim=True)
+        log_det_jacobian = torch.log(1.0 - a_tanh.pow(2) + EPS).sum(dim=-1, keepdim=True)
+        log_prob = log_prob_u - log_det_jacobian
+        mu_action = torch.tanh(mu) * self.action_lim
         return a, log_prob, mu_action
 
 class CriticNetwork(nn.Module): 
@@ -86,21 +82,26 @@ class CriticNetwork(nn.Module):
         x = torch.cat([obs, act], dim=1)
         return self.criticnet(x)
 
-class ActorDoubleQCriticNet(nn.Module): 
+class BaseDoubleQActorCriticNet(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+    def sample_action(self, obs):
+        action, log_pi, action_mean = self.actor.sample(obs)
+        return action, log_pi, action_mean
+
+    def act_deterministic(self, obs):
+        return self.actor.act_deterministic(obs)
+
+    def getQvalues(self, obs, act):
+        q1 = self.critic1(obs, act)
+        q2 = self.critic2(obs, act)
+        return q1, q2
+
+class ActorDoubleQCriticNet(BaseDoubleQActorCriticNet): 
     def __init__(self, obs_dim:int, act_dim:int, hidden_size_actor=[32, 32], 
                  hidden_size_critic=[32, 32], hidden_act="ReLU", output_act="Linear"): 
         super().__init__()
         self.actor = ActorNetwork(obs_dim, act_dim, hidden_size_actor, hidden_act, output_act)
         self.critic1 = CriticNetwork(obs_dim, act_dim, hidden_size_critic, hidden_act, output_act) 
         self.critic2 = CriticNetwork(obs_dim, act_dim, hidden_size_critic, hidden_act, output_act) 
-
-    def sample_action(self, obs:torch.Tensor): 
-        return self.actor.sample(obs)
-
-    def act_deterministic(self, obs:torch.Tensor): 
-        return self.actor.act_deterministic(obs)
-
-    def getQvalues(self, obs:torch.Tensor, act:torch.Tensor): 
-        q1 = self.critic1(obs, act) 
-        q2 = self.critic2(obs, act) 
-        return q1, q2
