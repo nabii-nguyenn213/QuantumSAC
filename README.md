@@ -38,11 +38,19 @@ python utils/verify_setup.py
 - You can train SAC/QSAC agent by running the following command 
 ```bash
 # Example Usage
-python main.py --type quantum --env LunarLander-v3 --config configs/QSAC.yaml
+python main.py --type quantum --mode Actor --env LunarLander-v3 --config configs/QSAC.yaml
 ```
 - `--type` : Training with SAC agent or QSAC agent
-    - Values : Classical, Quantum (case insensitive)
-    - Default value : Classical
+    - Values : 
+        - `Classical` : SAC agent
+        - `Quantum` : QSAC agent
+    - Default value : `Classical`
+- `--mode` : Select the training mode: QuantumActor, QuantumCritic, or the full QSAC model.
+    - Values : 
+        - `Actor`: train QSAC with Quantum Actor
+        - `Critic`: train QSAC with Quantum Critic 
+        - `ActorCritic`: train QSAC with Quantum Actor-Critic (Full QSAC)
+    - Default value : `mode` in configuration file. 
 - `--env` : Any supported Gymnasium environment 
     - Default value : `env_name` in configuration file. 
 - `--config` : Config file path 
@@ -72,6 +80,9 @@ python main.py --type quantum --env LunarLander-v3 --config configs/QSAC.yaml
 tensorboard --logdir=logs/tensorboard_logs/Quantum/LunarLander-v3/QSAC_LunarLander_20260323_045445
 ```
 ### Demonstrate
+- Visualize trained agent by running the following command 
+```bash
+```
 
 ## Environment Tested 
 - [x] LunarLander-v3 (C) 
