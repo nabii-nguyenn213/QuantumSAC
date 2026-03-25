@@ -10,6 +10,9 @@ class FullQSACAgent(QSACAgent):
 
         train_config = config["train"]
 
+        self.qnn_layers_actor = train_config["qnn_layers_fullqsac"].get("qnn_layers_actor", 5)
+        self.qnn_layers_critic = train_config["qnn_layers_fullqsac"].get("qnn_layers_critic", 10)
+
         self.prenet_size_actor      = train_config.get("prenet_size_actor", None)
         self.prenet_size_critic     = train_config.get("prenet_size_critic", None)
         self.postnet_size_actor     = train_config.get("postnet_size_actor", None)
@@ -26,8 +29,8 @@ class FullQSACAgent(QSACAgent):
         self.output_post_act_critic = train_config.get("output_act_post_cri", "Linear")
 
         self.net = QuantumActorQuantumDoubleQCritic(
-                self.obs, self.act_dim, self.action_lim, self.qnn_layers, self.qnn_type, self.pooling_type, 
-                self.QPU_device, self.torch_device, self.rsample, 
+                self.obs, self.act_dim, self.action_lim, self.qnn_layers_actor, self.qnn_layers_critic, 
+                self.qnn_type, self.pooling_type, self.QPU_device, self.torch_device, self.rsample, 
                 self.prenet_size_actor, self.hidden_pre_act_actor, self.output_pre_act_actor, 
                 self.postnet_size_actor, self.hidden_post_act_actor, self.output_post_act_actor, 
                 self.prenet_size_critic, self.hidden_pre_act_critic, self.output_pre_act_critic, 

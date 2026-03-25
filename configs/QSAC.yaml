@@ -34,6 +34,9 @@ train:
   QPU_device: lightning.qubit
   torch_device: "cpu"
   qnn_layers: 3
+  qnn_layers_fullqsac: # Use for fullqsac only 
+    qnn_layers_actor: 5
+    qnn_layers_critic: 20 
   qnn_type  : PoolingVQC
   pooling_type: mod_c_partial
   rsample: true 

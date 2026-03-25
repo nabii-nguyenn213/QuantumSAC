@@ -285,7 +285,7 @@ class ActorQuantumDoubleQCriticNet(BaseDoubleQActorCriticNet):
 
 class QuantumActorQuantumDoubleQCritic(BaseDoubleQActorCriticNet):
     def __init__(
-        self, obs_dim, act_dim, action_lim, qnn_layers, qnn_type, pooling_type=None,
+        self, obs_dim, act_dim, action_lim, qnn_layers_actor, qnn_layers_critic, qnn_type, pooling_type=None,
         QPU_device="default.qubit", torch_device="cpu", rsample=False,
         prenet_size_actor=None, hidden_pre_act_actor="ReLU", out_pre_act_actor="Linear",
         postnet_size_actor=None, hidden_post_act_actor="ReLU", out_post_act_actor="Linear",
@@ -294,7 +294,7 @@ class QuantumActorQuantumDoubleQCritic(BaseDoubleQActorCriticNet):
     ):
         super().__init__()
         self.actor = QuantumHybridActor(
-            obs_dim, act_dim, qnn_layers, qnn_type, action_lim=action_lim,
+            obs_dim, act_dim, qnn_layers_actor, qnn_type, action_lim=action_lim,
             pooling_type=pooling_type, QPU_device=QPU_device, torch_device=torch_device,
             rsample=rsample, prenet_size=prenet_size_actor,
             hidden_pre_act=hidden_pre_act_actor, out_pre_act=out_pre_act_actor,
@@ -302,14 +302,14 @@ class QuantumActorQuantumDoubleQCritic(BaseDoubleQActorCriticNet):
             out_post_act=out_post_act_actor
         )
         self.critic1 = QuantumHybridCritic(
-            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type,
+            obs_dim, act_dim, qnn_layers_critic, qnn_type, pooling_type=pooling_type,
             QPU_device=QPU_device, torch_device=torch_device,
             prenet_size=prenet_size_critic, hidden_pre_act=hidden_pre_act_critic,
             out_pre_act=out_pre_act_critic, postnet_size=postnet_size_critic,
             hidden_post_act=hidden_post_act_critic, out_post_act=out_post_act_critic
         )
         self.critic2 = QuantumHybridCritic(
-            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type,
+            obs_dim, act_dim, qnn_layers_critic, qnn_type, pooling_type=pooling_type,
             QPU_device=QPU_device, torch_device=torch_device,
             prenet_size=prenet_size_critic, hidden_pre_act=hidden_pre_act_critic,
             out_pre_act=out_pre_act_critic, postnet_size=postnet_size_critic,
