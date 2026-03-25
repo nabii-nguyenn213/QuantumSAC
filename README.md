@@ -85,4 +85,9 @@ tensorboard --logdir=logs/tensorboard_logs/Quantum/LunarLander-v3/QSAC_LunarLand
 ```
 
 ## Environment Tested 
-- [x] LunarLander-v3 (C) 
+- [ ] Pendulum-v1 
+- [ ] MountainCarContinuous-v0
+- [ ] LunarLander-v3 (C) 
+- [ ] BipedalWalker-v3
+- [ ] Walker2d-v5 
+- [ ] Hopper-v5 
