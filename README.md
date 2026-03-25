@@ -3,19 +3,30 @@
 ## Environments 
 | | Pendulum-v1      | MountainCarContinuous-v0 | LunarLander-v3  |
 | --- | ---------------- | --------------------------------------- | --------------- |
-| Visualization |![](assets/envs/pendulum.gif) | ![](assets/envs/mountain_car_continuous.gif)| ![](assets/envs/lunar_lander.gif) |
+| Visualization |![](assets/pendulum.gif) | ![](assets/mountain_car_continuous.gif)| ![](assets/lunar_lander.gif) |
 | Action Space | (1, ) | (1, ) | (2, ) |
 | Observation Space| (3, ) | (2, ) | (8, ) |
 
-| | Hopper-v5 | HalfCheetah-v5 | Walker2d-v5 |
-| --- | ---------------- | --------------------------------------- | --------------- |
-| Visualization |![](assets/envs/hopper.gif) | ![](assets/envs/half_cheetah.gif)| ![](assets/envs/walker2d.gif) |
-| Action Space | (3, ) | (6, ) | (6, ) |
-| Observation Space| (11, ) | (17, ) | (17, ) |
-
-## Demos 
+| | BipedalWalker-v3 | Hopper-v5 | HalfCheetah-v5 | Walker2d-v5 |
+| --- | ------ | ---------------- | --------------------------------------- | --------------- |
+| Visualization | ![](assets/bipedal_walker.gif) | ![](assets/hopper.gif) | ![](assets/half_cheetah.gif)| ![](assets/walker2d.gif) |
+| Action Space | (4, ) | (3, ) | (6, ) | (6, ) |
+| Observation Space| (24, ) | (11, ) | (17, ) | (17, ) |
 
 ## Results 
+
+<!-- | | Pendulum-v1      | MountainCarContinuous-v0 | LunarLander-v3  | -->
+<!-- | --- | ---------------- | --------------------------------------- | --------------- | -->
+<!-- |Quantum Actor| ![]() | ![]()| ![]() | -->
+<!-- |Quantum Critic| ![]() | ![]()| ![]() | -->
+<!-- |Quantum Actor-Critic| ![]() | ![]()| ![]() | -->
+<!---->
+<!-- | | Hopper-v5 | HalfCheetah-v5 | Walker2d-v5 | -->
+<!-- | --- | ---------------- | --------------------------------------- | --------------- | -->
+<!-- |Quantum Actor| ![]() | ![]()| ![]() | -->
+<!-- |Quantum Critic| ![]() | ![]()| ![]() | -->
+<!-- |Quantum Actor-Critic| ![]() | ![]()| ![]() | -->
+
 
 ## Dependencies & Installation 
 
@@ -101,4 +112,5 @@ tensorboard --logdir=logs/tensorboard_logs/Quantum/LunarLander-v3/QSAC_LunarLand
 - [ ] LunarLander-v3 (C) 
 - [ ] BipedalWalker-v3
 - [ ] Walker2d-v5 
+- [ ] HalfCheetah-v5 
 - [ ] Hopper-v5 
