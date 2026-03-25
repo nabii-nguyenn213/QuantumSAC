@@ -1,6 +1,17 @@
 # QuantumSAC
 
 ## Environments 
+| | Pendulum-v1      | MountainCarContinuous-v0 | LunarLander-v3  |
+| --- | ---------------- | --------------------------------------- | --------------- |
+| Visualization |![](assets/envs/pendulum.gif) | ![](assets/envs/mountain_car_continuous.gif)| ![](assets/envs/lunar_lander.gif) |
+| Action Space | (1, ) | (1, ) | (2, ) |
+| Observation Space| (3, ) | (2, ) | (8, ) |
+
+| | Hopper-v5 | HalfCheetah-v5 | Walker2d-v5 |
+| --- | ---------------- | --------------------------------------- | --------------- |
+| Visualization |![](assets/envs/hopper.gif) | ![](assets/envs/half_cheetah.gif)| ![](assets/envs/walker2d.gif) |
+| Action Space | (3, ) | (6, ) | (6, ) |
+| Observation Space| (11, ) | (17, ) | (17, ) |
 
 ## Demos 
 
