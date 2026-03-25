@@ -228,34 +228,6 @@ class QuantumHybridCritic(nn.Module):
         x = torch.cat([obs, act], dim = 1) 
         return self.critic_net(x)
 
-class QuantumActorDoubleQCriticNet(nn.Module): 
-    def __init__(self, obs_dim, act_dim, action_lim, qnn_layers, qnn_type, pooling_type=None, 
-                 QPU_device="default.qubit", torch_device="cpu", rsample=False, 
-                 prenet_size:None|List[int]=None, hidden_pre_act="ReLU", out_pre_act="Linear", 
-                 postnet_size:None|List[int]=None, hidden_post_act="Linear", out_post_act="Linear", 
-                 hidden_size_cri:List[int]=None, hidden_act_cri="ReLU", out_act_cri="Linear"
-                 ): 
-        super().__init__() 
-        self.actor = QuantumHybridActor(obs_dim, act_dim, qnn_layers, qnn_type, action_lim=action_lim, 
-                                        pooling_type=pooling_type, QPU_device=QPU_device, torch_device=torch_device, 
-                                        rsample=rsample, prenet_size=prenet_size, hidden_pre_act=hidden_pre_act, out_pre_act=out_pre_act, 
-                                        postnet_size=postnet_size, hidden_post_act=hidden_post_act, out_post_act=out_post_act)
-        self.critic1 = CriticNetwork(obs_dim, act_dim, hidden_size=hidden_size_cri, hidden_act=hidden_act_cri, output_act=out_act_cri)
-        self.critic2 = CriticNetwork(obs_dim, act_dim, hidden_size=hidden_size_cri, hidden_act=hidden_act_cri, output_act=out_act_cri)
-
-    def sample_action(self, obs): 
-        action, log_pi, action_mean = self.actor.sample(obs)
-        return action, log_pi, action_mean 
-
-    def act_deterministic(self, obs): 
-        action = self.actor.act_deterministic(obs)
-        return action 
-
-    def getQvalues(self, obs, act): 
-        q1 = self.critic1(obs, act) 
-        q2 = self.critic2(obs, act)
-        return q1, q2
-
 class QuantumActorDoubleQCriticNet(BaseDoubleQActorCriticNet):
     def __init__(
         self, obs_dim, act_dim, action_lim, qnn_layers, qnn_type, pooling_type=None,
