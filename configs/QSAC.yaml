@@ -1,24 +1,24 @@
 env: 
-  name: Pendulum-v1 
+  name: LunarLander-v3
   max_episode_steps: 0
   reward_scaler: 1.0
-  action_lim: 2.0 
-  kwargs: {}
-    # continuous: true
-    # enable_wind: false
+  action_lim: 1.0 
+  kwargs: 
+    continuous: true
+    enable_wind: false
 
 train: 
   run_name: QSAC_${env.name}
   mode: Actor # Actor/Critic/ActorCritic
-  total_timesteps: 100000
+  total_timesteps: 300000
   memory_size: 100000
-  batch_size: 64
+  batch_size: 32
   optimizer: 
     name: Adam 
     actor_lr: 0.0003
-    critic_lr: 0.0005
+    critic_lr: 0.0003
     alpha_lr: 0.0003
-  learning_start: 1500
+  learning_start: 5000
   tau: 0.005
   gamma: 0.99 
   alpha: 0.2
@@ -28,9 +28,9 @@ train:
   show_tb: true 
   device: auto 
   
-  QPU_device: lightning.qubit
+  QPU_device: default.qubit
   torch_device: cpu
-  qnn_layers: 3
+  qnn_layers: 10
   qnn_layers_fullqsac: # Use for fullqsac only 
     qnn_layers_actor: 5
     qnn_layers_critic: 20 
