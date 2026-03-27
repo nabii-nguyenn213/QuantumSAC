@@ -17,11 +17,12 @@ class SACAgent:
         self.alpha = config["train"]["alpha"]
         env_kwargs = config["env"].get("kwargs", {}) or {}
         obs_dim, act_dim = getObsActDim(config["env"]["name"], **env_kwargs)
+        action_lim = config["env"]["action_lim"]
         hidden_size_actor = config["train"]["hidden_size_actor"]
         hidden_size_critic = config["train"]["hidden_size_critic"]
         actor_lr = config["train"]["optimizer"]["actor_lr"]
         critic_lr = config["train"]["optimizer"]["critic_lr"]
-        self.net = ActorDoubleQCriticNet(obs_dim, act_dim, hidden_size_actor, hidden_size_critic).to(self.device) 
+        self.net = ActorDoubleQCriticNet(obs_dim, act_dim, action_lim, hidden_size_actor, hidden_size_critic).to(self.device) 
         # Target critic 
         self.target_critic1 = copy.deepcopy(self.net.critic1).to(self.device)
         self.target_critic2 = copy.deepcopy(self.net.critic2).to(self.device)

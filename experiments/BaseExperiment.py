@@ -93,7 +93,6 @@ class BaseExperiment(ABC):
         self._build_normalizer()
 
         self.logger = None
-        self._init_logger()
 
     def _get(self, path, default=None):
         keys = path.split(".")

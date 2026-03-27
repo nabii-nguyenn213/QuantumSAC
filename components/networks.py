@@ -99,9 +99,9 @@ class BaseDoubleQActorCriticNet(nn.Module):
         return q1, q2
 
 class ActorDoubleQCriticNet(BaseDoubleQActorCriticNet): 
-    def __init__(self, obs_dim:int, act_dim:int, hidden_size_actor=[32, 32], 
+    def __init__(self, obs_dim:int, act_dim:int, action_lim:float, hidden_size_actor=[32, 32], 
                  hidden_size_critic=[32, 32], hidden_act="ReLU", output_act="Linear"): 
         super().__init__()
-        self.actor = ActorNetwork(obs_dim, act_dim, hidden_size_actor, hidden_act, output_act)
+        self.actor = ActorNetwork(obs_dim, act_dim, action_lim, hidden_size_actor, hidden_act, output_act)
         self.critic1 = CriticNetwork(obs_dim, act_dim, hidden_size_critic, hidden_act, output_act) 
         self.critic2 = CriticNetwork(obs_dim, act_dim, hidden_size_critic, hidden_act, output_act) 

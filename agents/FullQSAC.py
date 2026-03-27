@@ -30,7 +30,7 @@ class FullQSACAgent(QSACAgent):
 
         self.net = QuantumActorQuantumDoubleQCritic(
                 self.obs, self.act_dim, self.action_lim, self.qnn_layers_actor, self.qnn_layers_critic, 
-                self.qnn_type, self.pooling_type, self.QPU_device, self.torch_device, self.rsample, 
+                self.qnn_type, self.pooling_type, self.n_drops, self.QPU_device, self.torch_device, self.rsample, 
                 self.prenet_size_actor, self.hidden_pre_act_actor, self.output_pre_act_actor, 
                 self.postnet_size_actor, self.hidden_post_act_actor, self.output_post_act_actor, 
                 self.prenet_size_critic, self.hidden_pre_act_critic, self.output_pre_act_critic, 

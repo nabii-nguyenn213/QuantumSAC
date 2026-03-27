@@ -1,5 +1,6 @@
 env: 
   name: LunarLander-v3
+  max_episode_steps: 0
   reward_scaler: 1.0
   action_lim: 1.0 
   kwargs:
@@ -10,12 +11,12 @@ train:
   run_name: QSAC_LunarLander 
   mode: Critic # Actor/Critic/ActorCritic
   total_timesteps: 300000
-  memory_size: 200000
+  memory_size: 1000000
   batch_size: 32
   optimizer: 
     name: Adam 
     actor_lr: 0.0003
-    critic_lr: 0.0003
+    critic_lr: 0.0001
     alpha_lr: 0.0003
   learning_start: 5000
   tau: 0.005
@@ -27,18 +28,15 @@ train:
   show_tb: true 
   device: auto 
   
-  gradient_step: 1
-  actor_update_frequency: 1 
-  critic_update_frequency: 1
-
-  QPU_device: lightning.qubit
-  torch_device: "cpu"
-  qnn_layers: 3
+  QPU_device: lightning.gpu
+  torch_device: "cuda"
+  qnn_layers: 6
   qnn_layers_fullqsac: # Use for fullqsac only 
     qnn_layers_actor: 5
     qnn_layers_critic: 20 
   qnn_type  : PoolingVQC
   pooling_type: mod_c_partial
+  n_drops: 1
   rsample: true 
 
   # For QActor 
@@ -68,9 +66,9 @@ train:
   output_act_post_cri: "Linear"
 
 eval:
-  eval_every: 5000
-  save_every: 10000
-  log_every: 5000
+  eval_every: 1000
+  save_every: 1000
+  log_every: 200
   eval_episodes: 10
 
 normalizer:

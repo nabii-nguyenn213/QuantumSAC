@@ -11,7 +11,8 @@ class Plotter:
         dpi=300,
         default_figsize=(4.8, 3.2),
         style="paper",
-        save_formats=("png", "pdf"),
+        # save_formats=("png", "pdf"),
+        save_formats=("pdf"),
     ):
         self.csv_dir = Path(csv_dir)
         self.save_dir = Path(save_dir) if save_dir is not None else Path("results/plots/figures")

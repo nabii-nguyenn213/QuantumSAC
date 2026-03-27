@@ -20,17 +20,17 @@ class QSACCriticAgent(QSACAgent):
         self.output_act_pre_cri  = config["train"].get("output_act_pre_cri", "Linear")
         self.output_act_post_cri = config["train"].get("output_act_post_cri", "Linear")
 
-        self.net = ActorQuantumDoubleQCriticNet(self.obs_dim, self.act_dim, self.qnn_layers, self.qnn_type, self.pooling_type, self.action_lim, self.QPU_device, 
+        self.net = ActorQuantumDoubleQCriticNet(self.obs_dim, self.act_dim, self.qnn_layers, self.qnn_type, self.pooling_type, self.n_drops, self.action_lim, self.QPU_device, 
                                                 self.torch_device, self.prenet_size_critic, self.hidden_act_pre_cri, self.output_act_pre_cri, self.postnet_size_critic, 
                                                 self.hidden_act_post_cri, self.output_act_post_cri, self.hidden_size_actor, self.hidden_act_actor, 
                                                 self.output_act_actor).to(self.device)
         self.build_targets_and_optimizers()
 
     def build_targets_and_optimizers(self):
-        self.target_critic1 = QuantumHybridCritic(self.obs_dim, self.act_dim, self.qnn_layers, self.qnn_type, pooling_type=self.pooling_type, QPU_device=self.QPU_device, 
+        self.target_critic1 = QuantumHybridCritic(self.obs_dim, self.act_dim, self.qnn_layers, self.qnn_type, pooling_type=self.pooling_type, n_drops=self.n_drops, QPU_device=self.QPU_device, 
                                                   torch_device=self.torch_device, prenet_size=self.prenet_size_critic, hidden_pre_act=self.hidden_act_pre_cri, out_pre_act=self.output_act_pre_cri, 
                                                   postnet_size=self.postnet_size_critic, hidden_post_act=self.hidden_act_post_cri, out_post_act=self.output_act_post_cri).to(self.device)
-        self.target_critic2 = QuantumHybridCritic(self.obs_dim, self.act_dim, self.qnn_layers, self.qnn_type, pooling_type=self.pooling_type, QPU_device=self.QPU_device, 
+        self.target_critic2 = QuantumHybridCritic(self.obs_dim, self.act_dim, self.qnn_layers, self.qnn_type, pooling_type=self.pooling_type, n_drops=self.n_drops, QPU_device=self.QPU_device, 
                                                   torch_device=self.torch_device, prenet_size=self.prenet_size_critic, hidden_pre_act=self.hidden_act_pre_cri, out_pre_act=self.output_act_pre_cri, 
                                                   postnet_size=self.postnet_size_critic, hidden_post_act=self.hidden_act_post_cri, out_post_act=self.output_act_post_cri).to(self.device)
         self.target_critic1.load_state_dict(self.net.critic1.state_dict()) 

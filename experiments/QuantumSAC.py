@@ -45,7 +45,6 @@ class QuantumSACExperiment(BaseExperiment):
         )
         self.update_obs_stats(self.obs)
         self.last_log_info = None
-        self.logger.info(f"Initialized QuantumSACExperiment on {self.env_id}")
 
     def _random_policy_action(self):
         return np.random.uniform(
@@ -121,6 +120,8 @@ class QuantumSACExperiment(BaseExperiment):
         return float(np.mean(returns))
 
     def run(self):
+        self._init_logger()
+        self.logger.info(f"Initialized QuantumSACExperiment on {self.env_id}")
         try:
             while self.global_step < self.total_timesteps:
                 if self.global_step < self.learning_start:

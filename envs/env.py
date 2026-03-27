@@ -15,5 +15,3 @@ def make_env_human(env_name, max_episode_steps=0, **env_kwargs):
         env = TimeLimit(env, max_episode_steps)
     env = ReturnWrapper(env)
     return env
-
-

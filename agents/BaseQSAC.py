@@ -22,6 +22,7 @@ class QSACAgent:
         self.qnn_layers = config["train"]["qnn_layers"] 
         self.qnn_type   = config["train"]["qnn_type"]
         self.pooling_type = config["train"].get("pooling_type", None) 
+        self.n_drops = config["train"].get("n_drops", 2)
 
         self.QPU_device = config["train"]["QPU_device"]
         self.torch_device = config["train"].get("torch_device", "cpu")
