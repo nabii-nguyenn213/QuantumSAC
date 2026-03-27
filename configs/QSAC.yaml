@@ -29,7 +29,7 @@ train:
   device: auto 
   
   QPU_device: lightning.gpu
-  torch_device: "cuda"
+  torch_device: "gpu"
   qnn_layers: 10
   qnn_layers_fullqsac: # Use for fullqsac only 
     qnn_layers_actor: 5
