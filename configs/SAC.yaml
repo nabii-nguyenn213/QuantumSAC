@@ -1,28 +1,28 @@
 env:
-  name: LunarLander-v3
-  max_episode_steps: 1000
+  name: MountainCarContinuous-v0 
+  max_episode_steps: 0
   reward_scaler: 1.0
   action_lim: 1.0 
-  kwargs:
-    continuous: true
+  kwargs: {}
+    # continuous: true
 
 train:
-  run_name: SAC_LunarLanderContinuous
-  total_timesteps: 300000
+  run_name: SAC_${env.name}
+  total_timesteps: 200000
   memory_size: 1000000
-  batch_size: 32
+  batch_size: 64
   optimizer:
     name: Adam
     actor_lr: 0.0003
     critic_lr: 0.0003
-  learning_start: 5000
+  learning_start: 3000
   tau: 0.005
   gamma: 0.99
   alpha: 0.2
   show_tb: true
   device: auto
-  hidden_size_actor: [64, 64]
-  hidden_size_critic: [64, 64]
+  hidden_size_actor: [128, 128]
+  hidden_size_critic: [128, 128]
   seed: 42
   gradient_step: 1
 

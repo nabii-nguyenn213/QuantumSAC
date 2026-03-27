@@ -458,4 +458,5 @@ if __name__ == "__main__":
     plotter.plot_episode_return_all(legends=["actor=[256, 256] critic=[256, 256]", 
                                              "actor=[64, 64] critic=[256, 256]", 
                                              "actor=[256, 256] critic=[64, 64]", 
-                                             "actor=[64, 64] critic=[64, 64]"])
+                                             "actor=[64, 64] critic=[64, 64]"
+                                             ]) 

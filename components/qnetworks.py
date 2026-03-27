@@ -31,19 +31,19 @@ def layer_init(layer, init_type='default', nonlinearity='relu', w_scale=1.0):
 def getVQC(n_qubits, qnn_layers, qnn_type, pooling_type="mod_c_standard", n_drops=2): 
     if qnn_type=="ReUploadingVQC": 
         def ReUploadingVQC(inputs, entangling_weights, embedding_weights):
-            all_zero_state = torch.zeros(n_qubits)
-            qml.BasisStatePreparation(all_zero_state, wires=range(n_qubits)) 
-            for i in range(qnn_layers): 
-                qml.StronglyEntanglingLayers(entangling_weights[i], wires=range(n_qubits))
-                features = inputs * embedding_weights[i] 
-                qml.AngleEmbedding(features=features, wires=range(n_qubits)) 
-            qml.StronglyEntanglingLayers(entangling_weights[-1], wires=range(n_qubits) )
-            return [qml.expval(qml.PauliZ(wires=i)) for i in range(n_qubits)]
-        entangling_weights_shape = (qnn_layers+1, ) + qml.StronglyEntanglingLayers.shape(n_layers=1,n_wires=n_qubits)  
-        embedding_weights_shape  = (qnn_layers, n_qubits) 
-        weight_shapes = { 
-            'entangling_weights' : entangling_weights_shape, 
-            'embedding_weights'  : embedding_weights_shape
+            for i in range(qnn_layers):
+                qml.StronglyEntanglingLayers(weights=entangling_weights[i], wires=range(n_qubits))
+                qml.AngleEmbedding(features=inputs * embedding_weights[i], wires=range(n_qubits))
+
+            qml.StronglyEntanglingLayers(weights=entangling_weights[-1], wires=range(n_qubits))
+            return [qml.expval(qml.Z(i)) for i in range(n_qubits)]
+
+        entangling_weights_shape = (qnn_layers + 1, 1, n_qubits, 3)
+        embedding_weights_shape = (qnn_layers, n_qubits)
+
+        weight_shapes = {
+            "entangling_weights": entangling_weights_shape,
+            "embedding_weights": embedding_weights_shape,
         }
         return ReUploadingVQC, weight_shapes
     elif qnn_type=="NormalVQC": 
