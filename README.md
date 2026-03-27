@@ -3,7 +3,7 @@
 ## Environments 
 | | [Pendulum-v1](https://gymnasium.farama.org/environments/classic_control/pendulum/) | [InvertedPendulum](https://gymnasium.farama.org/environments/mujoco/inverted_pendulum/) | [MountainCarContinuous-v0](https://gymnasium.farama.org/environments/classic_control/mountain_car_continuous/) | [LunarLander-v3](https://gymnasium.farama.org/environments/box2d/lunar_lander/) |
 | --- | ---------------- | ------------------ | --------------------------------------- | --------------- |
-| Visualization |![](assets/pendulum.gif) | ![](assets/inverted_pendulum.gif) ![](assets/mountain_car_continuous.gif)| ![](assets/lunar_lander.gif) |
+| Visualization |![](assets/pendulum.gif) | ![](assets/inverted_pendulum.gif) | ![](assets/mountain_car_continuous.gif)| ![](assets/lunar_lander.gif) |
 | Action Space | (1, ) | (1, ) | (1, ) | (2, ) |
 | Observation Space| (3, ) | (4, ) | (2, ) | (8, ) |
 
