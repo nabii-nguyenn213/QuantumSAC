@@ -9,7 +9,7 @@ env:
 
 train: 
   run_name: QSAC_${env.name}
-  mode: Actor # Actor/Critic/ActorCritic
+  mode: Critic # Actor/Critic/ActorCritic
   total_timesteps: 300000
   memory_size: 100000
   batch_size: 32
