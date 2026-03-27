@@ -62,7 +62,7 @@ python utils/verify_setup.py
 - You can train SAC/QSAC agent by running the following command 
 ```bash
 # Example Usage
-python main.py --agent quantum --mode Actor --env LunarLander-v3 --config configs/QSAC.yaml
+python main.py --agent quantum --mode Actor --env LunarLander-v3 --config configs/QSAC.yaml --qpu default.qubit
 ```
 - `--agent` : Training with SAC agent or QSAC agent
     - Values : 
@@ -79,6 +79,10 @@ python main.py --agent quantum --mode Actor --env LunarLander-v3 --config config
     - Default value : `env_name` in configuration file. 
 - `--config` : Config file path 
     - Default value : `configs/SAC.yaml` or `configs/QSAC.yaml` depends on `--type`
+- `--qpu` : quantum device 
+    - Values : 
+        - `default.qubit`, `lightning.qubit`, `lightning.gpu`
+        - Default value : `train.QPU_device` in configuration file. 
 
 ### Description of Configuration Parameters
 

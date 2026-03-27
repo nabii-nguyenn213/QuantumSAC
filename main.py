@@ -31,7 +31,7 @@ if __name__ == "__main__":
     if args.qpu is not None: 
         if args.qpu not in ["default.qubit", "lightning.qubit", "lightning.gpu"]: 
             raise ValueError(f"Unsupported QPU device {args.qpu}")
-        config["train"]["QPU_device"] = args.qpu_device
+        config["train"]["QPU_device"] = args.qpu
     start_time = time.perf_counter()
     if train_type.lower() == "classical":
         exp = ClassicalSACExperiment(config)
