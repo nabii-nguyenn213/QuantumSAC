@@ -1,13 +1,13 @@
 # QuantumSAC
 
 ## Environments 
-| | ![Pendulum-v1](https://gymnasium.farama.org/environments/classic_control/pendulum/) | ![MountainCarContinuous-v0](https://gymnasium.farama.org/environments/classic_control/mountain_car_continuous/) | ![LunarLander-v3](https://gymnasium.farama.org/environments/box2d/lunar_lander/) |
+| | [Pendulum-v1](https://gymnasium.farama.org/environments/classic_control/pendulum/) | [MountainCarContinuous-v0](https://gymnasium.farama.org/environments/classic_control/mountain_car_continuous/) | [LunarLander-v3](https://gymnasium.farama.org/environments/box2d/lunar_lander/) |
 | --- | ---------------- | --------------------------------------- | --------------- |
 | Visualization |![](assets/pendulum.gif) | ![](assets/mountain_car_continuous.gif)| ![](assets/lunar_lander.gif) |
 | Action Space | (1, ) | (1, ) | (2, ) |
 | Observation Space| (3, ) | (2, ) | (8, ) |
 
-| | ![BipedalWalker-v3](https://gymnasium.farama.org/environments/box2d/bipedal_walker/) | ![Hopper-v5](https://gymnasium.farama.org/environments/mujoco/hopper/) | ![HalfCheetah-v5](https://gymnasium.farama.org/environments/mujoco/half_cheetah/) | ![Walker2d-v5](https://gymnasium.farama.org/environments/mujoco/walker2d/) |
+| | [BipedalWalker-v3](https://gymnasium.farama.org/environments/box2d/bipedal_walker/) | [Hopper-v5](https://gymnasium.farama.org/environments/mujoco/hopper/) | [HalfCheetah-v5](https://gymnasium.farama.org/environments/mujoco/half_cheetah/) | [Walker2d-v5](https://gymnasium.farama.org/environments/mujoco/walker2d/) |
 | --- | ------ | ---------------- | --------------------------------------- | --------------- |
 | Visualization | ![](assets/bipedal_walker.gif) | ![](assets/hopper.gif) | ![](assets/half_cheetah.gif)| ![](assets/walker2d.gif) |
 | Action Space | (4, ) | (3, ) | (6, ) | (6, ) |
