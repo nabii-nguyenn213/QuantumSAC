@@ -12,11 +12,11 @@ train:
   mode: Actor # Actor/Critic/ActorCritic
   total_timesteps: 100000
   memory_size: 100000
-  batch_size: 32
+  batch_size: 64
   optimizer: 
     name: Adam 
     actor_lr: 0.0003
-    critic_lr: 0.001
+    critic_lr: 0.0005
     alpha_lr: 0.0003
   learning_start: 1500
   tau: 0.005
@@ -28,13 +28,13 @@ train:
   show_tb: true 
   device: auto 
   
-  QPU_device: default.qubit
+  QPU_device: lightning.qubit
   torch_device: cpu
   qnn_layers: 3
   qnn_layers_fullqsac: # Use for fullqsac only 
     qnn_layers_actor: 5
     qnn_layers_critic: 20 
-  qnn_type  : ReUploadingVQC
+  qnn_type  : PoolingVQC 
   pooling_type: mod_c_partial
   n_drops: 1
   rsample: true 
@@ -42,7 +42,7 @@ train:
   # For QActor 
   prenet_size_actor: [3]
   postnet_size_actor: [32]
-  hidden_size_critic: [32, 32]
+  hidden_size_critic: [64, 64]
 
   hidden_act_cri: "ReLU"
   hidden_act_pre_actor: "ReLU"
