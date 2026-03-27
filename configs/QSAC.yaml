@@ -30,7 +30,7 @@ train:
   
   QPU_device: lightning.gpu
   torch_device: "cuda"
-  qnn_layers: 6
+  qnn_layers: 10
   qnn_layers_fullqsac: # Use for fullqsac only 
     qnn_layers_actor: 5
     qnn_layers_critic: 20 
@@ -53,7 +53,7 @@ train:
   output_act_post_actor: "Linear"
 
   # For QCritic
-  prenet_size_critic: [32, 8]
+  prenet_size_critic: [32, 10]
   postnet_size_critic: [32] 
   hidden_size_actor: [256, 256] 
 

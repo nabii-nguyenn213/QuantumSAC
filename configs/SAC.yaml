@@ -22,7 +22,7 @@ train:
   show_tb: true
   device: auto
   hidden_size_actor: [256, 256]
-  hidden_size_critic: [256, 256]
+  hidden_size_critic: [64, 64]
   seed: 42
   gradient_step: 1
 

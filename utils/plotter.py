@@ -2,6 +2,9 @@ from pathlib import Path
 from math import ceil
 import pandas as pd
 import matplotlib.pyplot as plt
+import argparse
+
+from pandas.io import parsers
 
 class Plotter:
     def __init__(
@@ -11,8 +14,8 @@ class Plotter:
         dpi=300,
         default_figsize=(4.8, 3.2),
         style="paper",
-        # save_formats=("png", "pdf"),
-        save_formats=("pdf"),
+        save_formats=("png", "pdf"),
+        # save_formats=("pdf"),
     ):
         self.csv_dir = Path(csv_dir)
         self.save_dir = Path(save_dir) if save_dir is not None else Path("results/plots/figures")
@@ -342,6 +345,35 @@ class Plotter:
             plt.close(fig)
         return fig, ax
 
+    def plot_episode_return_all(self, smooth_window=20, legends=None):
+        csv_files = sorted(self.csv_dir.glob("*tag-episode_return*.csv"))
+
+        fig, ax = plt.subplots(figsize=self.default_figsize)
+
+        for i, csv_file in enumerate(csv_files):
+            df = self._load_csv(csv_file)
+
+            scale, auto_xlabel = self._get_x_scale(df["Step"])
+            x = df["Step"] / scale
+            y = self._smooth(df["Value"], smooth_window)
+
+            # choose legend name
+            if legends is not None:
+                label = legends[i]
+            else:
+                label = csv_file.stem
+
+            ax.plot(x, y, label=label)
+
+        ax.set_xlabel(auto_xlabel)
+        ax.set_ylabel("Episode Return")
+        ax.set_title("Episode Return Comparison")
+        ax.legend(frameon=False)
+
+        fig.tight_layout()
+        self._save_figure(fig, "episode_return_compare")
+        plt.close(fig)
+
     def compare_multiple_runs_from_dirs(
         self,
         run_dirs,
@@ -394,14 +426,21 @@ class Plotter:
             close=close,
         )
 
+def get_parser(): 
+    args = argparse.ArgumentParser()
+    args.add_argument("--csv", type=str, default="results/plots/csv/Classical")
+    args.add_argument("--save", type=str, default="results/plots/figures/Classical")
+    return args.parse_args()
+
 if __name__ == "__main__":
+    args = get_parser()
     plotter = Plotter(
-        csv_dir="results/plots/csv",
-        save_dir="results/plots/figures",
+        csv_dir=args.csv, 
+        save_dir=args.save, 
         dpi=300,
     )
 
-    plotter.plot_metric("run-.-tag-episode_return.csv")
+    # plotter.plot_metric("run-.-tag-episode_return_3.csv")
 
     # plotter.plot_selected([
     #     "episode_return",
@@ -415,3 +454,7 @@ if __name__ == "__main__":
     # plotter.plot_dashboard()
 
     # plotter.plot_group("returns")
+
+    plotter.plot_episode_return_all(legends=["actor=[256, 256] critic=[256, 256]", 
+                                             "actor=[64, 64] critic=[256, 256]", 
+                                             "actor=[256, 256] critic=[64, 64]"])
