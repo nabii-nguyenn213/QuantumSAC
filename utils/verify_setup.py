@@ -8,6 +8,7 @@ REQUIRED_PYTHON = (3, 11)
 REQUIRED_PACKAGES = {
     "gymnasium": "1.2.3",
     "matplotlib": "3.10.8",
+    "mpi4py": "4.1.1", 
     "numpy": "2.4.3",
     "omegaconf": "2.3.0",
     "pandas": "3.0.1",

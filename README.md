@@ -36,6 +36,7 @@
 - Libraries : 
     - gymnasium==1.2.3
     - matplotlib==3.10.8
+    - mpi4py==4.1.1 (optional)
     - numpy==2.4.3
     - omegaconf==2.3.0
     - pandas==3.0.1
@@ -46,7 +47,7 @@
 ```bash 
 pip install -r requirements.txt
 ```
-- If you use `conda` virtual environment
+- If you use [conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html) virtual environment
 ```bash 
 conda create -n qsac python=3.11.14
 conda activate qsac
@@ -83,6 +84,13 @@ python main.py --agent quantum --mode Actor --env LunarLander-v3 --config config
     - Values : 
         - `default.qubit`, `lightning.qubit`, `lightning.gpu`
         - Default value : `train.QPU_device` in configuration file. 
+
+- Or train with **MPI** : 
+```bash
+# Example Usage
+mpirun -n 4 python main.py --agent Quantum --mode Actor
+```
+    - `-n` : the number of processes (MPI ranks) that will run the program
 
 ### Description of Configuration Parameters
 

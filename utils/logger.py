@@ -23,7 +23,7 @@ from utils.helper import ensure_dir
 
 
 class Logger:
-    def __init__(self, config, logdir=None, run_name="ClassicalSAC", config_to_save=None):
+    def __init__(self, config, logdir=None, tb_dir=None, run_name="ClassicalSAC", config_to_save=None):
         self.config = config
         self.config_to_save = self._freeze_config(
             config if config_to_save is None else config_to_save
@@ -34,7 +34,7 @@ class Logger:
         self.best_eval_return = float("-inf")
 
         self.log_dir = str(config["dir"]["log"]) if logdir is None else logdir
-        self.tb_dir = str(config["dir"]["tensorboard"])
+        self.tb_dir = str(config["dir"]["tensorboard"]) if tb_dir is None else tb_dir
         self.show_tb = bool(config["train"]["show_tb"]) if "show_tb" in config["train"] else False
 
         ensure_dir(self.log_dir)
@@ -42,7 +42,6 @@ class Logger:
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.run_id = f"{run_name}_{timestamp}"
-
         self.text_log_path = os.path.join(self.log_dir, f"{self.run_id}.log")
         self.train_csv_path = os.path.join(self.log_dir, f"{self.run_id}_train.csv")
         self.episode_csv_path = os.path.join(self.log_dir, f"{self.run_id}_episode.csv")
@@ -51,7 +50,7 @@ class Logger:
 
         self.writer = None
         if self.show_tb and SummaryWriter is not None:
-            self.writer = SummaryWriter(log_dir=os.path.join(self.tb_dir, self.run_id))
+            self.writer = SummaryWriter(log_dir=self.tb_dir)
 
         self._init_files()
         self.save_config()

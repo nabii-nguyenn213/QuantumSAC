@@ -1,9 +1,12 @@
 import time 
 import argparse
-
+import torch
 from utils.helper import loadConfig
 from experiments.ClassicalSAC import ClassicalSACExperiment
 from experiments.QuantumSAC import QuantumSACExperiment
+from distributed.mpi_utils import get_rank, get_world_size
+
+torch.set_num_threads(1)
 
 def get_args(): 
     parser = argparse.ArgumentParser()
@@ -37,9 +40,16 @@ if __name__ == "__main__":
         exp = ClassicalSACExperiment(config)
         exp.run()
     elif train_type.lower() == "quantum": 
-        exp = QuantumSACExperiment(config)
-        exp.run()
+        if get_world_size() == 1: 
+            exp = QuantumSACExperiment(config)
+            exp.run()
+        else:
+            exp = QuantumSACExperiment(config, rank=get_rank())
+            exp.run()
     else: 
         raise ValueError(f"Unsupported train type {train_type}")
     end_time = time.perf_counter() - start_time
-    print(f"Total runtime : {end_time}s")
+    if get_world_size() == 1:
+        print(f"Total runtime : {end_time}s")
+    else: 
+        print(f"Total runtime {get_rank()} : {end_time}s")

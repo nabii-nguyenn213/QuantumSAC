@@ -15,12 +15,12 @@ except Exception:
     OmegaConf = None
 
 class BaseExperiment(ABC):
-    def __init__(self, config):
+    def __init__(self, config, rank=None):
         if isinstance(config, str):
             self.config = loadConfig(config)
         else:
             self.config = config
-
+        self.rank = rank
         self.device = self._get("train.device", "auto")
         if self.device == "auto":
             self.device = get_device()
@@ -36,7 +36,9 @@ class BaseExperiment(ABC):
         self.memory_size = int(self._get("train.memory_size", 100000))
         self.learning_start = int(self._get("train.learning_start", 1000))
         self.gradient_step = int(self._get("train.gradient_step", 1))
-        self.seed = int(self._get("train.seed", 42))
+        self.seed = int(self._get("train.seed", 42)) 
+        if self.rank is not None: 
+            self.seed += self.rank
         self.show_tb = bool(self._get("train.show_tb", False))
         self.run_name = self._get("train.run_name", self.__class__.__name__)
 
@@ -58,12 +60,19 @@ class BaseExperiment(ABC):
         # -----------------------------
         # Dirs
         # -----------------------------
+        self.rank = rank  
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.log_dir = os.path.join(self._get("dir.log"), f"{self.run_name}_{timestamp}")
         self.ckpt_dir = os.path.join(self._get("dir.ckpt"), f"{self.run_name}_{timestamp}") 
         self.model_dir = os.path.join(self._get("dir.model"), f"{self.run_name}_{timestamp}")
         self.best_dir = os.path.join(self._get("dir.best"), f"{self.run_name}_{timestamp}") 
         self.tb_dir = os.path.join(self._get("dir.tensorboard"), f"{self.run_name}_{timestamp}")
+        if self.rank is not None: 
+            self.log_dir = os.path.join(self.log_dir, f"rank_{rank}")
+            self.ckpt_dir = os.path.join(self.ckpt_dir, f"rank_{rank}") 
+            self.model_dir = os.path.join(self.model_dir, f"rank_{rank}")
+            self.best_dir = os.path.join(self.best_dir, f"rank_{rank}") 
+            self.tb_dir = os.path.join(self.tb_dir, f"rank_{rank}")
 
         # -----------------------------
         # Runtime state
@@ -88,7 +97,6 @@ class BaseExperiment(ABC):
         # -----------------------------
         # Setup
         # -----------------------------
-        self._setup_dirs()
         self._set_seed()
         self._build_normalizer()
 
@@ -152,6 +160,7 @@ class BaseExperiment(ABC):
         self.logger = Logger(
             self.config,
             logdir=self.log_dir, 
+            tb_dir=self.tb_dir, 
             run_name=self.run_name,
             config_to_save=self._build_config_snapshot(),
         )

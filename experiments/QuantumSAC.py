@@ -10,8 +10,8 @@ from agents.QSAC_Critic import QSACCriticAgent
 from agents.FullQSAC import FullQSACAgent
 
 class QuantumSACExperiment(BaseExperiment):
-    def __init__(self, config):
-        super().__init__(config)
+    def __init__(self, config, rank=None):
+        super().__init__(config, rank)
         max_episode_steps = self._get("env.max_episode_steps", 0)
         self.env_kwargs = self._get("env.kwargs", {}) or {}
         self.reward_scaler = config["env"]["reward_scaler"]
@@ -120,8 +120,10 @@ class QuantumSACExperiment(BaseExperiment):
         return float(np.mean(returns))
 
     def run(self):
+        self._setup_dirs()
         self._init_logger()
         self.logger.info(f"Initialized QuantumSACExperiment on {self.env_id}")
+        self.logger.info(f"Rank {self.rank} using seed {self.seed}")
         try:
             while self.global_step < self.total_timesteps:
                 if self.global_step < self.learning_start:
