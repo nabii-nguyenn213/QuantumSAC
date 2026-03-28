@@ -90,7 +90,7 @@ python main.py --agent quantum --mode Actor --env LunarLander-v3 --config config
 # Example Usage
 mpirun -n 4 python main.py --agent Quantum --mode Actor
 ```
-    - `-n` : the number of processes (MPI ranks) that will run the program
+- `-n` : the number of processes (MPI ranks) that will run the program
 
 ### Description of Configuration Parameters
 
