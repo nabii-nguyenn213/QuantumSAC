@@ -85,7 +85,7 @@ python main.py --agent quantum --mode Actor --env LunarLander-v3 --config config
         - `default.qubit`, `lightning.qubit`, `lightning.gpu`
         - Default value : `train.QPU_device` in configuration file. 
 
-- Or train with **MPI** : 
+- Or train with [MPI](https://docs.open-mpi.org/en/v5.0.x/installing-open-mpi/quickstart.html) : 
 ```bash
 # Example Usage
 mpirun -n 4 python main.py --agent Quantum --mode Actor
