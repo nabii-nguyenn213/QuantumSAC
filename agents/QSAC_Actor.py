@@ -16,7 +16,7 @@ class QSACActorAgent(QSACAgent):
         self.output_act_post_actor = config["train"].get("output_act_post_actor", "Linear")
 
         self.net = QuantumActorDoubleQCriticNet(self.obs_dim, self.act_dim, self.action_lim, self.qnn_layers, self.qnn_type, 
-                                                self.pooling_type, self.n_drops, self.QPU_device, self.torch_device, self.rsample, 
+                                                self.pooling_type, self.n_drops, self.seed, self.QPU_device, self.torch_device, self.rsample, 
                                                 prenet_size=self.prenet_size_actor, hidden_pre_act=self.hidden_act_pre_actor, 
                                                 out_pre_act=self.output_act_pre_actor, postnet_size=self.postnet_size_actor, 
                                                 hidden_post_act=self.hidden_act_post_actor,out_post_act=self.output_act_post_actor,

@@ -14,6 +14,7 @@ class QSACAgent:
             self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.gamma = config["train"]["gamma"]
         self.tau   = config["train"]["tau"]
+        self.seed = config["train"].get("seed", 42)
         env_kwargs = config["env"].get("kwargs", {})
 
         self.obs_dim, self.act_dim = getObsActDim(config["env"]["name"], **env_kwargs)

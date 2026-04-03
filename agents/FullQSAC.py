@@ -30,7 +30,7 @@ class FullQSACAgent(QSACAgent):
 
         self.net = QuantumActorQuantumDoubleQCritic(
                 self.obs, self.act_dim, self.action_lim, self.qnn_layers_actor, self.qnn_layers_critic, 
-                self.qnn_type, self.pooling_type, self.n_drops, self.QPU_device, self.torch_device, self.rsample, 
+                self.qnn_type, self.pooling_type, self.n_drops, self.seed, self.QPU_device, self.torch_device, self.rsample, 
                 self.prenet_size_actor, self.hidden_pre_act_actor, self.output_pre_act_actor, 
                 self.postnet_size_actor, self.hidden_post_act_actor, self.output_post_act_actor, 
                 self.prenet_size_critic, self.hidden_pre_act_critic, self.output_pre_act_critic, 
@@ -42,17 +42,16 @@ class FullQSACAgent(QSACAgent):
     def build_targets_and_optimizers(self):
         self.target_critic1 = QuantumHybridCritic(
                 self.obs, self.act_dim, self.qnn_layers, self.qnn_type, self.pooling_type, 
-                self.QPU_device, self.torch_device, 
+                self.n_drops, self.seed, self.QPU_device, self.torch_device, 
                 self.prenet_size_critic, self.hidden_pre_act_critic, self.output_pre_act_critic, 
                 self.postnet_size_critic, self.hidden_post_act_critic, self.output_post_act_critic
                 ).to(self.device)
         self.target_critic2 = QuantumHybridCritic(
                 self.obs, self.act_dim, self.qnn_layers, self.qnn_type, self.pooling_type, 
-                self.QPU_device, self.torch_device, 
+                self.n_drops, self.seed, self.QPU_device, self.torch_device, 
                 self.prenet_size_critic, self.hidden_pre_act_critic, self.output_pre_act_critic, 
                 self.postnet_size_critic, self.hidden_post_act_critic, self.output_post_act_critic
                 ).to(self.device)
-
         self.target_critic1.load_state_dict(self.net.critic1.state_dict()) 
         self.target_critic2.load_state_dict(self.net.critic2.state_dict())
 
