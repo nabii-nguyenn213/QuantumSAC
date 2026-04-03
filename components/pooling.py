@@ -3,6 +3,30 @@ import torch.nn as nn
 import pennylane as qml 
 from typing import Sequence, List 
 
+def _compute_active_dims_per_layer(n_qubits, qnn_layers, strategy, n_drops=2, keep="control"):
+    active_wires = list(range(n_qubits))
+    active_dims = []
+
+    for _ in range(qnn_layers):
+        active_dims.append(len(active_wires))
+
+        if strategy == "partial":
+            n_pairs = min(len(active_wires) // 2, n_drops)
+        else:
+            n_pairs = len(active_wires) // 2
+
+        new_active = []
+        for p in range(n_pairs):
+            c = active_wires[2 * p]
+            t = active_wires[2 * p + 1]
+            new_active.append(c if keep == "control" else t)
+
+        remaining = active_wires[2 * n_pairs:]
+        new_active.extend(remaining)
+        active_wires = new_active
+
+    return active_dims
+
 def _compute_final_active_wires(n_qubits, qnn_layers, strategy, n_drops=2, keep="control"): 
     active_wires=list(range(n_qubits))
 

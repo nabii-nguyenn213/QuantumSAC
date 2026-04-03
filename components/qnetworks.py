@@ -6,7 +6,7 @@ from torch.distributions import Normal
 import pennylane as qml 
 from typing import List 
 from components.networks import MLP, CriticNetwork, ActorNetwork, BaseDoubleQActorCriticNet
-from components.pooling import _compute_final_active_wires, ModPoolingBlock
+from components.pooling import _compute_final_active_wires, _compute_active_dims_per_layer, ModPoolingBlock
 
 def layer_init(layer, init_type='default', nonlinearity='relu', w_scale=1.0):
     nonlinearity = nonlinearity.lower()
@@ -28,7 +28,19 @@ def layer_init(layer, init_type='default', nonlinearity='relu', w_scale=1.0):
         nn.init.zeros_(layer.bias.data)
     return layer
 
-def getVQC(n_qubits, qnn_layers, qnn_type, pooling_type="mod_c_standard", n_drops=2): 
+def _build_fixed_mixing_matrices(n_qubits, active_dims, seed=42): 
+    g = torch.Generator()
+    g.manual_seed(seed)
+
+    mats = []
+    for a_l in active_dims: 
+        A = torch.randn(n_qubits, n_qubits, generator=g)
+        Q, _ = torch.linalg.qr(A) 
+        M_l = Q[:, :a_l]
+        mats.append(M_l) 
+    return mats
+
+def getVQC(n_qubits, qnn_layers, qnn_type, pooling_type="mod_c_standard", n_drops=2, mixing_seed=42): 
     if qnn_type=="ReUploadingVQC": 
         def ReUploadingVQC(inputs, entangling_weights, embedding_weights):
             for i in range(qnn_layers):
@@ -70,29 +82,49 @@ def getVQC(n_qubits, qnn_layers, qnn_type, pooling_type="mod_c_standard", n_drop
             max_pairs = n_qubits // 2
             final_active_wires = _compute_final_active_wires(n_qubits=n_qubits,qnn_layers=qnn_layers,strategy=strategy,n_drops=n_drops,keep=keep)
             final_n_wires = len(final_active_wires)
-
-            def ModPoolingVQC(inputs, entangling_weights, embedding_weights, pooling_weights, final_entangling_weights):
+            active_dims = _compute_active_dims_per_layer(
+                n_qubits=n_qubits,
+                qnn_layers=qnn_layers,
+                strategy=strategy,
+                n_drops=n_drops,
+                keep=keep,
+            )
+            fixed_mixing_matrices = _build_fixed_mixing_matrices(
+                n_qubits=n_qubits,
+                active_dims=active_dims,
+                seed=mixing_seed,
+            )
+            def ModPoolingVQC(inputs, entangling_weights, scale_weights, pooling_weights, final_entangling_weights):
                 active_wires = list(range(n_qubits))
-                pool_block = ModPoolingBlock(keep=keep,mod=mod_type,strategy=strategy,n_drops=n_drops)
+                pool_block = ModPoolingBlock(
+                    keep=keep,
+                    mod=mod_type,
+                    strategy=strategy,
+                    n_drops=n_drops
+                )
                 for i in range(qnn_layers):
                     n_active = len(active_wires)
+                    M_l = fixed_mixing_matrices[i].to(device=inputs.device, dtype=inputs.dtype)
+                    mixed_features = torch.matmul(inputs, M_l)
+                    features = mixed_features * scale_weights[i, :n_active]
+                    qml.AngleEmbedding(features=features, wires=active_wires)
                     qml.StronglyEntanglingLayers(
-                        entangling_weights[i : i + 1, :n_active, :],
+                        entangling_weights[i:i+1, :n_active, :],
                         wires=active_wires
                     )
-                    features = inputs[..., :n_active] * embedding_weights[i, :n_active]
-                    qml.AngleEmbedding(features=features, wires=active_wires)
                     n_pairs = min(n_active // 2, n_drops) if strategy == "partial" else n_active // 2
                     if n_pairs > 0:
                         active_wires = pool_block(
                             active_wires=active_wires,
                             pool_weights=pooling_weights[i, :n_pairs, :]
                         )
-                qml.StronglyEntanglingLayers(final_entangling_weights,wires=active_wires)
+                qml.StronglyEntanglingLayers(
+                    final_entangling_weights,
+                    wires=active_wires
+                )
                 return [qml.expval(qml.PauliZ(i)) for i in active_wires]
-
             entangling_weights_shape = (qnn_layers, n_qubits, 3)
-            embedding_weights_shape = (qnn_layers, n_qubits)
+            scale_weights_shape = (qnn_layers, n_qubits)
             pooling_weights_shape = (qnn_layers, max_pairs, theta_dim)
             final_entangling_weights_shape = qml.StronglyEntanglingLayers.shape(
                 n_layers=1,
@@ -100,7 +132,7 @@ def getVQC(n_qubits, qnn_layers, qnn_type, pooling_type="mod_c_standard", n_drop
             )
             weight_shapes = {
                 "entangling_weights": entangling_weights_shape,
-                "embedding_weights": embedding_weights_shape,
+                "scale_weights": scale_weights_shape,
                 "pooling_weights": pooling_weights_shape,
                 "final_entangling_weights": final_entangling_weights_shape,
             }
@@ -112,7 +144,7 @@ def getVQC(n_qubits, qnn_layers, qnn_type, pooling_type="mod_c_standard", n_drop
 
 class HybridModel(nn.Module): 
     def __init__(self, input_dim, output_dim, qnn_layers, qnn_type, 
-                 pooling_type=None, n_drops=2, QPU_device="default.qubit", torch_device="cpu", 
+                 pooling_type=None, n_drops=2, mixing_seed=42, QPU_device="default.qubit", torch_device="cpu", 
                  prenet_size:None|List[int]=None, hidden_pre_act="ReLU", out_pre_act="Linear", 
                  postnet_size:None|List[int]=None, hidden_post_act="Linear", out_post_act="Linear"): 
         super().__init__()
@@ -125,7 +157,7 @@ class HybridModel(nn.Module):
             dev = qml.device(QPU_device, wires=n_qubits, torch_device=torch_device)
         else : 
             dev = qml.device(QPU_device, wires=n_qubits)
-        VQC, weight_shapes = getVQC(n_qubits, qnn_layers, qnn_type, pooling_type, n_drops=n_drops)
+        VQC, weight_shapes = getVQC(n_qubits, qnn_layers, qnn_type, pooling_type, n_drops=n_drops, mixing_seed=mixing_seed)
         qnode = qml.QNode(VQC, dev, interface='torch', diff_method='best') 
         self.qlayer = qml.qnn.TorchLayer(qnode, weight_shapes) 
         if qnn_type == "PoolingVQC": 
@@ -154,7 +186,7 @@ class HybridModel(nn.Module):
         return x
 
 class QuantumHybridActor(nn.Module): 
-    def __init__(self, state_dim, action_dim, qnn_layers, qnn_type, action_lim, pooling_type=None, n_drops=2, QPU_device="default.qubit", torch_device="cpu", rsample=False, 
+    def __init__(self, state_dim, action_dim, qnn_layers, qnn_type, action_lim, pooling_type=None, n_drops=2, mixing_seed=42, QPU_device="default.qubit", torch_device="cpu", rsample=False, 
                  prenet_size: None | List[int] = None, hidden_pre_act="ReLU", out_pre_act="Linear", postnet_size: None | List[int] = None, 
                  hidden_post_act="Linear", out_post_act="Linear" ): 
         super().__init__()
@@ -167,6 +199,7 @@ class QuantumHybridActor(nn.Module):
             qnn_type=qnn_type,
             pooling_type=pooling_type,
             n_drops=n_drops, 
+            mixing_seed=mixing_seed, 
             QPU_device=QPU_device,
             torch_device=torch_device,
             prenet_size=prenet_size,
@@ -202,7 +235,7 @@ class QuantumHybridActor(nn.Module):
         return action, log_prob, action_mean   
 
 class QuantumHybridCritic(nn.Module): 
-    def __init__(self, obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=None, n_drops=2, QPU_device="default.qubit", torch_device="cpu",
+    def __init__(self, obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=None, n_drops=2, mixing_seed=42, QPU_device="default.qubit", torch_device="cpu",
                  prenet_size: None | List[int] = None, hidden_pre_act="ReLU", out_pre_act="Linear", postnet_size: None | List[int] = None, 
                  hidden_post_act="Linear", out_post_act="Linear" ): 
         super().__init__()
@@ -213,6 +246,7 @@ class QuantumHybridCritic(nn.Module):
             qnn_type=qnn_type,
             pooling_type=pooling_type,
             n_drops=n_drops, 
+            mixing_seed=mixing_seed,
             QPU_device=QPU_device,
             torch_device=torch_device,
             prenet_size=prenet_size,
@@ -232,7 +266,7 @@ class QuantumHybridCritic(nn.Module):
 class QuantumActorDoubleQCriticNet(BaseDoubleQActorCriticNet):
     def __init__(
         self, obs_dim, act_dim, action_lim, qnn_layers, qnn_type, pooling_type=None,
-        n_drops=2, QPU_device="default.qubit", torch_device="cpu", rsample=False,
+        n_drops=2, mixing_seed=42, QPU_device="default.qubit", torch_device="cpu", rsample=False,
         prenet_size: None | List[int] = None, hidden_pre_act="ReLU", out_pre_act="Linear",
         postnet_size: None | List[int] = None, hidden_post_act="Linear", out_post_act="Linear",
         hidden_size_cri: List[int] = None, hidden_act_cri="ReLU", out_act_cri="Linear"
@@ -240,8 +274,7 @@ class QuantumActorDoubleQCriticNet(BaseDoubleQActorCriticNet):
         super().__init__()
         self.actor = QuantumHybridActor(
             obs_dim, act_dim, qnn_layers, qnn_type, action_lim=action_lim,
-            pooling_type=pooling_type, n_drops=n_drops, QPU_device=QPU_device, torch_device=torch_device,
-            rsample=rsample, prenet_size=prenet_size, hidden_pre_act=hidden_pre_act,
+            pooling_type=pooling_type, n_drops=n_drops, mixing_seed=mixing_seed, QPU_device=QPU_device, torch_device=torch_device, rsample=rsample, prenet_size=prenet_size, hidden_pre_act=hidden_pre_act,
             out_pre_act=out_pre_act, postnet_size=postnet_size,
             hidden_post_act=hidden_post_act, out_post_act=out_post_act
         )
@@ -254,10 +287,9 @@ class QuantumActorDoubleQCriticNet(BaseDoubleQActorCriticNet):
             hidden_act=hidden_act_cri, output_act=out_act_cri
         )
 
-
 class ActorQuantumDoubleQCriticNet(BaseDoubleQActorCriticNet):
     def __init__(
-        self, obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=None, n_drops=2, 
+        self, obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=None, n_drops=2, mixing_seed=42,
         action_lim=1.0, QPU_device="default.qubit", torch_device="cpu",
         prenet_size: None | List[int] = None, hidden_pre_act="ReLU", out_pre_act="Linear",
         postnet_size: None | List[int] = None, hidden_post_act="Linear", out_post_act="Linear",
@@ -270,14 +302,14 @@ class ActorQuantumDoubleQCriticNet(BaseDoubleQActorCriticNet):
             output_act=out_act_actor
         )
         self.critic1 = QuantumHybridCritic(
-            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type,n_drops=n_drops, 
+            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type,n_drops=n_drops, mixing_seed=mixing_seed,
             QPU_device=QPU_device, torch_device=torch_device,
             prenet_size=prenet_size, hidden_pre_act=hidden_pre_act,
             out_pre_act=out_pre_act, postnet_size=postnet_size,
             hidden_post_act=hidden_post_act, out_post_act=out_post_act
         )
         self.critic2 = QuantumHybridCritic(
-            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type, n_drops=n_drops, 
+            obs_dim, act_dim, qnn_layers, qnn_type, pooling_type=pooling_type, n_drops=n_drops, mixing_seed=mixing_seed,
             QPU_device=QPU_device, torch_device=torch_device,
             prenet_size=prenet_size, hidden_pre_act=hidden_pre_act,
             out_pre_act=out_pre_act, postnet_size=postnet_size,
@@ -287,7 +319,7 @@ class ActorQuantumDoubleQCriticNet(BaseDoubleQActorCriticNet):
 class QuantumActorQuantumDoubleQCritic(BaseDoubleQActorCriticNet):
     def __init__(
         self, obs_dim, act_dim, action_lim, qnn_layers_actor, qnn_layers_critic, qnn_type, pooling_type=None,
-        n_drops=2, QPU_device="default.qubit", torch_device="cpu", rsample=False,
+        n_drops=2, mixing_seed=42, QPU_device="default.qubit", torch_device="cpu", rsample=False,
         prenet_size_actor=None, hidden_pre_act_actor="ReLU", out_pre_act_actor="Linear",
         postnet_size_actor=None, hidden_post_act_actor="ReLU", out_post_act_actor="Linear",
         prenet_size_critic=None, hidden_pre_act_critic="ReLU", out_pre_act_critic="Linear",
@@ -296,7 +328,7 @@ class QuantumActorQuantumDoubleQCritic(BaseDoubleQActorCriticNet):
         super().__init__()
         self.actor = QuantumHybridActor(
             obs_dim, act_dim, qnn_layers_actor, qnn_type, action_lim=action_lim,
-            pooling_type=pooling_type, n_drops=n_drops, QPU_device=QPU_device, torch_device=torch_device,
+            pooling_type=pooling_type, n_drops=n_drops, mixing_seed=mixing_seed, QPU_device=QPU_device, torch_device=torch_device,
             rsample=rsample, prenet_size=prenet_size_actor,
             hidden_pre_act=hidden_pre_act_actor, out_pre_act=out_pre_act_actor,
             postnet_size=postnet_size_actor, hidden_post_act=hidden_post_act_actor,
@@ -304,14 +336,14 @@ class QuantumActorQuantumDoubleQCritic(BaseDoubleQActorCriticNet):
         )
         self.critic1 = QuantumHybridCritic(
             obs_dim, act_dim, qnn_layers_critic, qnn_type, pooling_type=pooling_type,
-            n_drops=n_drops, QPU_device=QPU_device, torch_device=torch_device,
+            n_drops=n_drops, mixing_seed=mixing_seed, QPU_device=QPU_device, torch_device=torch_device,
             prenet_size=prenet_size_critic, hidden_pre_act=hidden_pre_act_critic,
             out_pre_act=out_pre_act_critic, postnet_size=postnet_size_critic,
             hidden_post_act=hidden_post_act_critic, out_post_act=out_post_act_critic
         )
         self.critic2 = QuantumHybridCritic(
             obs_dim, act_dim, qnn_layers_critic, qnn_type, pooling_type=pooling_type,
-            n_drops=n_drops, QPU_device=QPU_device, torch_device=torch_device,
+            n_drops=n_drops, mixing_seed=mixing_seed, QPU_device=QPU_device, torch_device=torch_device,
             prenet_size=prenet_size_critic, hidden_pre_act=hidden_pre_act_critic,
             out_pre_act=out_pre_act_critic, postnet_size=postnet_size_critic,
             hidden_post_act=hidden_post_act_critic, out_post_act=out_post_act_critic
