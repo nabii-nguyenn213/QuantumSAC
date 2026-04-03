@@ -6,7 +6,7 @@ from experiments.ClassicalSAC import ClassicalSACExperiment
 from experiments.QuantumSAC import QuantumSACExperiment
 from distributed.mpi_utils import get_rank, get_world_size
 
-torch.set_num_threads(1)
+# torch.set_num_threads(1)
 
 def get_args(): 
     parser = argparse.ArgumentParser()
@@ -37,7 +37,10 @@ if __name__ == "__main__":
         config["train"]["QPU_device"] = args.qpu
     start_time = time.perf_counter()
     if train_type.lower() == "classical":
-        exp = ClassicalSACExperiment(config)
+        if get_world_size() == 1: 
+            exp = ClassicalSACExperiment(config)
+        else: 
+            exp = ClassicalSACExperiment(config, rank=get_rank())
         exp.run()
     elif train_type.lower() == "quantum": 
         if get_world_size() == 1: 
