@@ -7,8 +7,8 @@ from components.replaybuffer import ReplayBuffer
 from envs.env import make_env
 
 class ClassicalSACExperiment(BaseExperiment):
-    def __init__(self, config):
-        super().__init__(config)
+    def __init__(self, config, rank=None):
+        super().__init__(config, rank=None)
 
         max_episode_steps = self._get("env.max_episode_steps", 0)
         self.env_kwargs = self._get("env.kwargs", {}) or {} 
@@ -23,18 +23,14 @@ class ClassicalSACExperiment(BaseExperiment):
 
         self.obs_dim = self.env.observation_space.shape[0]
         self.act_dim = self.env.action_space.shape[0]
-
         self.agent = SACAgent(self.config)
-
         self.replay_buffer = ReplayBuffer(
             max_size=self.memory_size,
             obs_shape=self.env.observation_space.shape,
             act_dim=self.act_dim,
         )
-
         self.update_obs_stats(self.obs)
         self.last_log_info = None
-
 
     def _random_policy_action(self):
         return np.random.uniform(
@@ -114,8 +110,10 @@ class ClassicalSACExperiment(BaseExperiment):
         return float(np.mean(returns))
 
     def run(self):
+        self._setup_dirs()
         self._init_logger()
         self.logger.info(f"Initialized ClassicalSACExperiment on {self.env_id}")
+        self.logger.info(f"Rank {self.rank} using seed {self.seed}")
         try:
             while self.global_step < self.total_timesteps:
                 if self.global_step < self.learning_start:
