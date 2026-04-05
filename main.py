@@ -1,10 +1,10 @@
 import os 
 
 # NOTE : Comment these lines if run with MPI 
-os.environ.setdefault("OMP_NUM_THREADS", "8")
-os.environ.setdefault("MKL_NUM_THREADS", "8")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "8")
-os.environ.setdefault("NUMEXPR_NUM_THREADS", "8")
+# os.environ.setdefault("OMP_NUM_THREADS", "8")
+# os.environ.setdefault("MKL_NUM_THREADS", "8")
+# os.environ.setdefault("OPENBLAS_NUM_THREADS", "8")
+# os.environ.setdefault("NUMEXPR_NUM_THREADS", "8")
 
 import time 
 import argparse
