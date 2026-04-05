@@ -28,7 +28,7 @@ train:
   init_alpha: 0.2
   target_entropy: -2
   show_tb: true 
-  device: auto 
+  device: cpu 
   
   QPU_device: lightning.qubit
   torch_device: cpu 
