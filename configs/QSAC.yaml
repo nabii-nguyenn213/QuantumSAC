@@ -12,7 +12,7 @@ env:
 train: 
   run_name: QSAC_${env.name}
   mode: Actor # Actor/Critic/ActorCritic
-  total_timesteps: 150000
+  total_timesteps: 100000
   memory_size: 1000000
   batch_size: 64
   optimizer: 
