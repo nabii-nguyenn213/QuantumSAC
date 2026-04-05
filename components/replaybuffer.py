@@ -34,7 +34,8 @@ class ReplayBuffer:
         max_mem = len(self)
         if max_mem < batch_size:
             raise ValueError(f"Not enough samples in replay buffer: {max_mem} < {batch_size}")
-        batch = np.random.choice(max_mem, batch_size, replace=False)
+        # batch = np.random.choice(max_mem, batch_size, replace=False)
+        batch = np.random.randint(0, max_mem, size=batch_size)
         return {
             "obs": torch.as_tensor(self.state_memory[batch], dtype=torch.float32, device=device),
             "act": torch.as_tensor(self.action_memory[batch], dtype=torch.float32, device=device),

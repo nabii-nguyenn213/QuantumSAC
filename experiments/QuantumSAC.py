@@ -23,10 +23,8 @@ class QuantumSACExperiment(BaseExperiment):
         )
         self.obs, _ = self.env.reset(seed=self.seed)
         self.env.action_space.seed(self.seed)
-        assert len(self.env.observation_space.shape) == 1, \
-            "QuantumSACExperiment currently expects vector observations."
-        assert len(self.env.action_space.shape) == 1, \
-            "QuantumSACExperiment currently expects continuous 1D Box action space."
+        assert len(self.env.observation_space.shape) == 1, "QuantumSACExperiment currently expects vector observations."
+        assert len(self.env.action_space.shape) == 1, "QuantumSACExperiment currently expects continuous 1D Box action space."
         self.obs_dim = self.env.observation_space.shape[0]
         self.act_dim = self.env.action_space.shape[0]
         mode = config["train"].get("mode", "Actor") 
@@ -62,19 +60,9 @@ class QuantumSACExperiment(BaseExperiment):
         return np.clip(env_action, low, high)
 
     def _build_train_batch(self):
-        # store raw obs in replay, normalize only when sampling
-        batch_cpu = self.replay_buffer.sample_buffer(self.batch_size, device="cpu")
-        obs_np = batch_cpu["obs"].numpy()
-        next_obs_np = batch_cpu["next_obs"].numpy()
-        obs_np = self.normalize_obs_batch(obs_np)
-        next_obs_np = self.normalize_obs_batch(next_obs_np)
-        batch = {
-            "obs": torch.tensor(obs_np, dtype=torch.float32, device=self.agent.device),
-            "act": batch_cpu["act"].to(self.agent.device),
-            "rew": batch_cpu["rew"].to(self.agent.device),
-            "next_obs": torch.tensor(next_obs_np, dtype=torch.float32, device=self.agent.device),
-            "done": batch_cpu["done"].to(self.agent.device),
-        }
+        batch= self.replay_buffer.sample_buffer(self.batch_size, device=self.agent.device)
+        batch["obs"] = self.normalize_obs_batch_torch(batch["obs"])
+        batch["next_obs"] = self.normalize_obs_batch_torch(batch["next_obs"])
         return batch
 
     def _save(self, path):

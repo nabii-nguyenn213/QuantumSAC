@@ -1,24 +1,26 @@
 env: 
-  name: Pendulum-v1
+  name: LunarLander-v3
   max_episode_steps: 0
   reward_scaler: 1.0
-  action_lim: 2.0 
-  kwargs: {}
-    # continuous: true
-    # enable_wind: false
+  action_lim: 1.0 
+  kwargs: 
+    continuous: true
+    enable_wind: false
+    # terminate_when_unhealthy: true
+    # reset_noise_scale: 0.01
 
 train: 
   run_name: QSAC_${env.name}
   mode: Actor # Actor/Critic/ActorCritic
-  total_timesteps: 16000
-  memory_size: 100000
+  total_timesteps: 150000
+  memory_size: 1000000
   batch_size: 64
   optimizer: 
     name: Adam 
     actor_lr: 0.0003
     critic_lr: 0.0005
     alpha_lr: 0.0003
-  learning_start: 15000
+  learning_start: 1000
   tau: 0.005
   gamma: 0.99 
   alpha: 0.2
@@ -29,21 +31,22 @@ train:
   device: auto 
   
   QPU_device: lightning.qubit
-  torch_device: cpu
+  torch_device: cpu 
   qnn_layers: 3
-  qnn_layers_fullqsac: # Use for fullqsac only 
-    qnn_layers_actor: 5
-    qnn_layers_critic: 20 
   qnn_type  : PoolingVQC 
-  pooling_type: mod_c_partial
-  n_drops: 1
+  pooling_type: mod_a_partial
+  n_drops: 2
   rsample: true 
   seed: 42
 
+  qnn_layers_fullqsac: # Use for fullqsac only 
+    qnn_layers_actor: 5
+    qnn_layers_critic: 20 
+
   # For QActor 
-  prenet_size_actor: [3]
-  postnet_size_actor: [32]
-  hidden_size_critic: [64, 64]
+  prenet_size_actor: [16, 8]
+  postnet_size_actor: [16] 
+  hidden_size_critic: [256, 256]
 
   hidden_act_cri: "ReLU"
   hidden_act_pre_actor: "ReLU"
@@ -67,10 +70,10 @@ train:
   output_act_post_cri: "Linear"
 
 eval:
-  eval_every: 1000
-  save_every: 1000
-  log_every: 200
-  eval_episodes: 10
+  eval_every: 5000
+  save_every: 5000
+  log_every: 500
+  eval_episodes: 3
 
 normalizer:
   normalize_obs: true

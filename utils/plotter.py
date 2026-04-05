@@ -428,8 +428,8 @@ class Plotter:
 
 def get_parser(): 
     args = argparse.ArgumentParser()
-    args.add_argument("--csv", type=str, default="results/plots/csv/Classical")
-    args.add_argument("--save", type=str, default="results/plots/figures/Classical")
+    args.add_argument("--csv", type=str, default="results/plots/csv/Quantum/Hopper-v5")
+    args.add_argument("--save", type=str, default="results/plots/figures/Quantum/Hopper-v5")
     return args.parse_args()
 
 if __name__ == "__main__":
@@ -439,8 +439,6 @@ if __name__ == "__main__":
         save_dir=args.save, 
         dpi=300,
     )
-
-    # plotter.plot_metric("run-.-tag-episode_return_4.csv")
 
     # plotter.plot_selected([
     #     "episode_return",
@@ -455,8 +453,13 @@ if __name__ == "__main__":
 
     # plotter.plot_group("returns")
 
-    plotter.plot_episode_return_all(legends=["actor=[256, 256] critic=[256, 256]", 
-                                             "actor=[64, 64] critic=[256, 256]", 
-                                             "actor=[256, 256] critic=[64, 64]", 
-                                             "actor=[64, 64] critic=[64, 64]"
-                                             ]) 
+    plotter.plot_metric("run-.-tag-episode_return.csv")
+    # plotter.plot_metric("run-.-tag-episode_return_2.csv")
+    # plotter.plot_metric("run-.-tag-episode_return_3.csv")
+    # plotter.plot_metric("run-.-tag-episode_return_4.csv")
+
+    # plotter.plot_episode_return_all(legends=["actor=[256, 256] critic=[256, 256]", 
+    #                                          "actor=[64, 64] critic=[256, 256]", 
+    #                                          "actor=[256, 256] critic=[64, 64]", 
+    #                                          "actor=[64, 64] critic=[64, 64]"
+    #                                          ]) 

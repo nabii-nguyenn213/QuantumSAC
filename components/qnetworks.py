@@ -6,7 +6,8 @@ from torch.distributions import Normal
 import pennylane as qml 
 from typing import List 
 from components.networks import MLP, CriticNetwork, ActorNetwork, BaseDoubleQActorCriticNet
-from components.pooling import _compute_final_active_wires, _compute_active_dims_per_layer, ModPoolingBlock
+from utils.helper import _compute_final_active_wires, _compute_active_dims_per_layer 
+from components.pooling import ModPoolingBlock, SelectionPoolingBlock
 
 def layer_init(layer, init_type='default', nonlinearity='relu', w_scale=1.0):
     nonlinearity = nonlinearity.lower()
@@ -137,6 +138,55 @@ def getVQC(n_qubits, qnn_layers, qnn_type, pooling_type="mod_c_standard", n_drop
                 "final_entangling_weights": final_entangling_weights_shape,
             }
             return ModPoolingVQC, weight_shapes
+        elif pooling_type.startswith("selection"): 
+            # e.g selection_standard / partial 
+            strategy = pooling_type.split('_')[-1]
+            keep = "control"
+
+            if strategy not in ["standard", "partial"]: 
+                raise ValueError(f"Unsupported pooling strategy {strategy}") 
+            
+            final_active_wires = _compute_final_active_wires(
+                    n_qubits = n_qubits, 
+                    qnn_layers=qnn_layers, 
+                    strategy=strategy, 
+                    n_drops=n_drops, 
+                    keep=keep
+                    )
+            final_n_wires = len(final_active_wires) 
+            active_dims = _compute_active_dims_per_layer(
+                    n_qubits=n_qubits, 
+                    qnn_layers=qnn_layers, 
+                    strategy=strategy, 
+                    n_drops=n_drops, 
+                    keep = keep
+                    )
+            fixed_mixing_matrices = _build_fixed_mixing_matrices(n_qubits=n_qubits, active_dims=active_dims, seed=mixing_seed)           
+            def SelectionPoolingVQC(inputs, entangling_weights, scale_weights, final_entangling_weights): 
+                active_wires = list(range(n_qubits)) 
+                pool_block = SelectionPoolingBlock(keep=keep, strategy=strategy, n_drops=n_drops) 
+                for i in range(qnn_layers): 
+                    n_active = len(active_wires) 
+                    M_l = fixed_mixing_matrices[i].to(device=inputs.device, dtype=inputs.dtype)
+                    mixed_features = torch.matmul(inputs, M_l) 
+                    features = mixed_features * scale_weights[i, :n_active] 
+
+                    qml.AngleEmbedding(features=features, wires=active_wires)
+                    qml.StronglyEntanglingLayers(entangling_weights[i:i+1, :n_active, :], wires=active_wires) 
+                    n_pairs = min(n_active//2, n_drops) if strategy == "partial" else n_active // 2
+                    if n_pairs > 0: 
+                        active_wires=pool_block(active_wires=active_wires) 
+                qml.StronglyEntanglingLayers(final_entangling_weights, wires=active_wires)
+                return [qml.expval(qml.PauliZ(i)) for i in active_wires]
+            entangling_weights_shape = (qnn_layers, n_qubits, 3) 
+            scale_weights_shape = (qnn_layers, n_qubits) 
+            final_entangling_weights_shape = qml.StronglyEntanglingLayers.shape(n_layers=1, n_wires=final_n_wires) 
+            weight_shapes = {
+                    "entangling_weights": entangling_weights_shape, 
+                    "scale_weights" : scale_weights_shape, 
+                    "final_entangling_weights":final_entangling_weights_shape
+                    }
+            return SelectionPoolingVQC, weight_shapes
         else : 
             raise ValueError(f"Unsupported pooling_type {pooling_type}")
     else : 
@@ -158,13 +208,21 @@ class HybridModel(nn.Module):
         else : 
             dev = qml.device(QPU_device, wires=n_qubits)
         VQC, weight_shapes = getVQC(n_qubits, qnn_layers, qnn_type, pooling_type, n_drops=n_drops, mixing_seed=mixing_seed)
-        qnode = qml.QNode(VQC, dev, interface='torch', diff_method='best') 
+        # qnode = qml.QNode(VQC, dev, interface='torch', diff_method='best') 
+        if QPU_device == "lightning.qubit": 
+            qnode = qml.QNode(VQC, dev, interface="torch", diff_method="adjoint")
+        else: 
+            qnode = qml.QNode(VQC, dev, interface="torch", diff_method="best")
         self.qlayer = qml.qnn.TorchLayer(qnode, weight_shapes) 
         if qnn_type == "PoolingVQC": 
             if pooling_type is None: 
                 raise ValueError("pooling_type must be provided when qnn_type ='PoolingVQC'")
             if pooling_type.startswith("mod"): # mod pooling 
                 strategy = pooling_type[6:] 
+                final_active_wires = _compute_final_active_wires(n_qubits, qnn_layers, strategy, n_drops=n_drops, keep="control")
+                q_out_dim = len(final_active_wires) 
+            if pooling_type.startswith("selection"): # selection pooling 
+                strategy = pooling_type.split("_")[-1] 
                 final_active_wires = _compute_final_active_wires(n_qubits, qnn_layers, strategy, n_drops=n_drops, keep="control")
                 q_out_dim = len(final_active_wires) 
         else: 
@@ -177,13 +235,19 @@ class HybridModel(nn.Module):
             self.postnet = layer_init(nn.Linear(q_out_dim, output_dim), init_type="kaiming_normal_", w_scale=1e-3)
     
     def forward(self, x): 
+        # if self.prenet is not None:
+        #     x = x.to(next(self.prenet.parameters()).device)
+        #     x = self.prenet(x)        
+        # x = self.qlayer(x) 
+        # x = x.to(next(self.postnet.parameters()).device)
+        # x = self.postnet(x)
+
         if self.prenet is not None:
-            x = x.to(next(self.prenet.parameters()).device)
             x = self.prenet(x)        
         x = self.qlayer(x) 
-        x = x.to(next(self.postnet.parameters()).device)
         x = self.postnet(x)
         return x
+
 
 class QuantumHybridActor(nn.Module): 
     def __init__(self, state_dim, action_dim, qnn_layers, qnn_type, action_lim, pooling_type=None, n_drops=2, mixing_seed=42, QPU_device="default.qubit", torch_device="cpu", rsample=False, 
@@ -211,7 +275,7 @@ class QuantumHybridActor(nn.Module):
         )
 
     def forward(self, obs: torch.Tensor): 
-        obs = torch.tanh(obs) * math.pi
+        # obs = torch.tanh(obs) * math.pi
         actor_out = self.actor_net(obs)
         mu, log_std = actor_out.chunk(2, dim=-1)
         log_std = torch.clamp(log_std, -20, 2)

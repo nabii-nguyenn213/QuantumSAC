@@ -1,12 +1,22 @@
+import os 
+
+# NOTE : Comment these lines if run with MPI 
+os.environ.setdefault("OMP_NUM_THREADS", "8")
+os.environ.setdefault("MKL_NUM_THREADS", "8")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "8")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "8")
+
 import time 
 import argparse
-import torch
 from utils.helper import loadConfig
 from experiments.ClassicalSAC import ClassicalSACExperiment
 from experiments.QuantumSAC import QuantumSACExperiment
 from distributed.mpi_utils import get_rank, get_world_size
 
-# torch.set_num_threads(1)
+import torch
+threads = int(os.environ.get("OMP_NUM_THREADS", "1"))
+torch.set_num_threads(threads)
+torch.set_num_interop_threads(1)
 
 def get_args(): 
     parser = argparse.ArgumentParser()
@@ -15,6 +25,7 @@ def get_args():
     parser.add_argument("--env", type=str, default=None)
     parser.add_argument("--config", type=str, default=None)
     parser.add_argument("--qpu", type=str, default=None)
+    parser.add_argument("--resume", type=str, default=None)
     return parser.parse_args()
 
 if __name__ == "__main__":
@@ -45,10 +56,9 @@ if __name__ == "__main__":
     elif train_type.lower() == "quantum": 
         if get_world_size() == 1: 
             exp = QuantumSACExperiment(config)
-            exp.run()
         else:
             exp = QuantumSACExperiment(config, rank=get_rank())
-            exp.run()
+        exp.run()
     else: 
         raise ValueError(f"Unsupported train type {train_type}")
     end_time = time.perf_counter() - start_time

@@ -23,7 +23,7 @@ from utils.helper import ensure_dir
 
 
 class Logger:
-    def __init__(self, config, logdir=None, tb_dir=None, run_name="ClassicalSAC", config_to_save=None):
+    def __init__(self, config, logdir=None, tb_dir=None, run_name="ClassicalSAC", config_to_save=None, resume=False):
         self.config = config
         self.config_to_save = self._freeze_config(
             config if config_to_save is None else config_to_save
@@ -39,14 +39,14 @@ class Logger:
 
         ensure_dir(self.log_dir)
         ensure_dir(self.tb_dir)
-
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.run_id = f"{run_name}_{timestamp}"
-        self.text_log_path = os.path.join(self.log_dir, f"{self.run_id}.log")
-        self.train_csv_path = os.path.join(self.log_dir, f"{self.run_id}_train.csv")
-        self.episode_csv_path = os.path.join(self.log_dir, f"{self.run_id}_episode.csv")
-        self.eval_csv_path = os.path.join(self.log_dir, f"{self.run_id}_eval.csv")
-        self.config_save_path = os.path.join(self.log_dir, f"{self.run_id}_config.yaml")
+        if not resume: 
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            self.run_id = f"{run_name}_{timestamp}"
+            self.text_log_path = os.path.join(self.log_dir, f"{self.run_id}.log")
+            self.train_csv_path = os.path.join(self.log_dir, f"{self.run_id}_train.csv")
+            self.episode_csv_path = os.path.join(self.log_dir, f"{self.run_id}_episode.csv")
+            self.eval_csv_path = os.path.join(self.log_dir, f"{self.run_id}_eval.csv")
+            self.config_save_path = os.path.join(self.log_dir, f"{self.run_id}_config.yaml")
 
         self.writer = None
         if self.show_tb and SummaryWriter is not None:

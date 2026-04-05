@@ -201,6 +201,14 @@ class BaseExperiment(ABC):
             self.obs_normalizer.unset_read_only()
         return out
 
+    def normalize_obs_batch_torch(self, obs_batch:torch.Tensor): 
+        if self.obs_normalizer is None or self.obs_normalizer.rms is None:
+            return obs_batch
+        mean=torch.as_tensor(self.obs_normalizer.rms.mean, dtype=obs_batch.dtype, device=obs_batch.device)
+        var =torch.as_tensor(self.obs_normalizer.rms.var, dtype=obs_batch.dtype, device=obs_batch.device)
+        out = (obs_batch - mean)/torch.sqrt(var+self.obs_norm_epsilon)
+        return torch.clamp(out, -self.obs_norm_clip, self.obs_norm_clip)
+
     def reset_episode_stats(self):
         self.episode_reward = 0.0
         self.episode_len = 0
@@ -221,3 +229,9 @@ class BaseExperiment(ABC):
     @abstractmethod
     def run(self):
         raise NotImplementedError("run() must be implemented in subclass")
+
+    def save_model(self, save_path): 
+        pass
+
+    def load_model(self, load_path): 
+        pass 
