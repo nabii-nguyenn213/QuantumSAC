@@ -115,6 +115,10 @@ mpirun -n 4 python main.py --agent Quantum --mode Actor
 # Exmaple Usage
 tensorboard --logdir=logs/tensorboard_logs/Quantum/LunarLander-v3/QSAC_LunarLander_20260323_045445
 ```
+- Or you can using TensorBoard to visualize results during traninig: 
+```bash 
+./scripts/run_current_tensorboard.sh
+```
 ### Demonstrate
 - Visualize trained agent by running the following command 
 ```bash
