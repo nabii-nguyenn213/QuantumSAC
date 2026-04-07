@@ -43,6 +43,7 @@
     - pennylane==0.44.0
     - PyYAML==6.0.3
     - torch==2.10.0
+    - tensorboard==2.20.0
 - Installation 
 ```bash 
 pip install -r requirements.txt
