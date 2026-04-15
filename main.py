@@ -7,6 +7,7 @@ os.environ.setdefault("NUMEXPR_NUM_THREADS", "8")
 import time 
 import argparse
 from utils.helper import loadConfig
+from distributed.mpi_utils import get_rank, get_world_size
 from experiments.ClassicalSAC import ClassicalSACExperiment
 from experiments.QuantumSAC import QuantumSACExperiment
 
@@ -14,7 +15,6 @@ import torch
 threads = int(os.environ.get("OMP_NUM_THREADS", "1"))
 torch.set_num_threads(threads)
 torch.set_num_interop_threads(1)
-
 
 def get_args(): 
     parser = argparse.ArgumentParser()

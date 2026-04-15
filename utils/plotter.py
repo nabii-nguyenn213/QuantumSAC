@@ -428,8 +428,8 @@ class Plotter:
 
 def get_parser(): 
     args = argparse.ArgumentParser()
-    args.add_argument("--csv", type=str, default="results/plots/csv/Quantum/Hopper-v5")
-    args.add_argument("--save", type=str, default="results/plots/figures/Quantum/Hopper-v5")
+    args.add_argument("--csv", type=str, default="results/plots/csv/Quantum/LunarLander-v3")
+    args.add_argument("--save", type=str, default="results/plots/figures/Quantum/LunarLander-v3")
     return args.parse_args()
 
 if __name__ == "__main__":
