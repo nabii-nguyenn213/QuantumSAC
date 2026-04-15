@@ -1,18 +1,14 @@
 env: 
-  name: LunarLander-v3
+  name: Hopper-v5
   max_episode_steps: 0
   reward_scaler: 1.0
   action_lim: 1.0 
-  kwargs: 
-    continuous: true
-    enable_wind: false
-    # terminate_when_unhealthy: true
-    # reset_noise_scale: 0.01
-
+  kwargs: {}
+  
 train: 
   run_name: QSAC_${env.name}
   mode: Actor # Actor/Critic/ActorCritic
-  total_timesteps: 100000
+  total_timesteps: 150000
   memory_size: 1000000
   batch_size: 64
   optimizer: 
@@ -20,31 +16,32 @@ train:
     actor_lr: 0.0003
     critic_lr: 0.0005
     alpha_lr: 0.0003
-  learning_start: 1000
+  learning_start: 10000
   tau: 0.005
   gamma: 0.99 
   alpha: 0.2
   auto_entropy: true
   init_alpha: 0.2
-  target_entropy: -2
+  target_entropy: auto
   show_tb: true 
-  device: cpu 
+  device: cpu
   
   QPU_device: lightning.qubit
-  torch_device: cpu 
-  qnn_layers: 3
+  torch_device: cpu
+  qnn_layers: 5
   qnn_type  : PoolingVQC 
-  pooling_type: mod_a_partial
+  pooling_type: mod_c_partial
   n_drops: 2
   rsample: true 
   seed: 42
 
-  qnn_layers_fullqsac: # Use for fullqsac only 
+  # NOTE Fullqsac only 
+  qnn_layers_fullqsac:
     qnn_layers_actor: 5
     qnn_layers_critic: 20 
 
-  # For QActor 
-  prenet_size_actor: [16, 8]
+  # NOTE  For QActor 
+  prenet_size_actor: [16, 11]
   postnet_size_actor: [16] 
   hidden_size_critic: [256, 256]
 
@@ -56,7 +53,7 @@ train:
   output_act_pre_actor: "Linear"
   output_act_post_actor: "Linear"
 
-  # For QCritic
+  # NOTE For QCritic
   prenet_size_critic: [32, 10]
   postnet_size_critic: [32] 
   hidden_size_actor: [256, 256] 

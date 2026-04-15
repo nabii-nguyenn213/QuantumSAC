@@ -8,7 +8,7 @@ from envs.env import make_env
 
 class ClassicalSACExperiment(BaseExperiment):
     def __init__(self, config, rank=None):
-        super().__init__(config, rank=None)
+        super().__init__(config, rank=rank)
 
         max_episode_steps = self._get("env.max_episode_steps", 0)
         self.env_kwargs = self._get("env.kwargs", {}) or {} 

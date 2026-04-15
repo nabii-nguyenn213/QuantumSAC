@@ -15,6 +15,7 @@ REQUIRED_PACKAGES = {
     "pennylane": "0.44.0",
     "yaml": "6.0.3",
     "torch": "2.10.0",
+    "tensorboard": "2.20.0"
 }
 
 TEST_ENVS = [

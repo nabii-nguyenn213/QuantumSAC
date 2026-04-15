@@ -60,7 +60,6 @@ class BaseExperiment(ABC):
         # -----------------------------
         # Dirs
         # -----------------------------
-        self.rank = rank  
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.log_dir = os.path.join(self._get("dir.log"), f"{self.run_name}_{timestamp}")
         self.ckpt_dir = os.path.join(self._get("dir.ckpt"), f"{self.run_name}_{timestamp}") 

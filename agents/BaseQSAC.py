@@ -47,7 +47,9 @@ class QSACAgent:
         # Auto Entropy 
         self.auto_entropy = self.config["train"].get("auto_entropy", False)
         self.fixed_alpha = self.config["train"]["alpha"]
-        self.target_entropy = float(self.config["train"].get("target_entropy", -self.act_dim))
+        self.target_entropy = self.config["train"].get("target_entropy", "auto")
+        if self.target_entropy == "auto": 
+            self.target_entropy = -self.act_dim
         
         if self.auto_entropy: 
             init_alpha = float(self.config["train"].get("init_alpha", self.fixed_alpha))
