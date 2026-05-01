@@ -1,13 +1,15 @@
 env: 
-  name: Hopper-v5
+  name: LunarLander-v3
   max_episode_steps: 0
   reward_scaler: 1.0
   action_lim: 1.0 
-  kwargs: {}
+  kwargs: {
+    continuous : true
+  }
   
 train: 
   run_name: QSAC_${env.name}
-  mode: Actor # Actor/Critic/ActorCritic
+  mode: Critic # Actor/Critic/ActorCritic
   total_timesteps: 150000
   memory_size: 1000000
   batch_size: 64
@@ -28,19 +30,19 @@ train:
   
   QPU_device: lightning.qubit
   torch_device: cpu
-  qnn_layers: 5
+  qnn_layers: 8
   qnn_type  : PoolingVQC 
   pooling_type: mod_c_partial
-  n_drops: 2
+  n_drops: 1
   rsample: true 
   seed: 42
 
-  # NOTE Fullqsac only 
+  # Fullqsac only 
   qnn_layers_fullqsac:
     qnn_layers_actor: 5
     qnn_layers_critic: 20 
 
-  # NOTE  For QActor 
+  # NOTE For QActor 
   prenet_size_actor: [16, 11]
   postnet_size_actor: [16] 
   hidden_size_critic: [256, 256]
