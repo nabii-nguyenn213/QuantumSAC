@@ -1,15 +1,14 @@
 env: 
-  name: LunarLander-v3
+  name: Hopper-v5
   max_episode_steps: 0
   reward_scaler: 1.0
   action_lim: 1.0 
   kwargs: {
-    continuous : true
   }
   
 train: 
   run_name: QSAC_${env.name}
-  mode: Critic # Actor/Critic/ActorCritic
+  mode: Actor # Actor/Critic/ActorCritic
   total_timesteps: 150000
   memory_size: 1000000
   batch_size: 64
