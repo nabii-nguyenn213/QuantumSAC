@@ -4,6 +4,7 @@ import numpy as np
 from omegaconf import OmegaConf
 import gymnasium as gym 
 from gymnasium.spaces import Box, Discrete
+from typing import Sequence
 
 def loadConfig(configDir=None): 
     if configDir is None:
@@ -72,44 +73,160 @@ def file_exist(path):
     return os.path.isfile(path) 
 
 # Pooling Helper
-def _compute_active_dims_per_layer(n_qubits, qnn_layers, strategy, n_drops=2, keep="control"):
+def _normalize_n_drops(n_drops, qnn_layers):
+    """
+    Convert n_drops into a per-layer list.
+
+    Examples:
+        n_drops = 2              -> [2, 2, 2, ...]
+        n_drops = [1, 2, 1, 0]   -> [1, 2, 1, 0]
+    """
+    if isinstance(n_drops, bool):
+        raise TypeError("n_drops must be int or list[int], not bool.")
+
+    if isinstance(n_drops, int):
+        if n_drops < 0:
+            raise ValueError("n_drops must be >= 0.")
+        return [n_drops] * qnn_layers
+
+    if isinstance(n_drops, Sequence) and not isinstance(n_drops, (str, bytes)):
+        n_drops = list(n_drops)
+
+        if len(n_drops) != qnn_layers:
+            raise ValueError(
+                f"When n_drops is a list, its length must equal qnn_layers. "
+                f"Got len(n_drops)={len(n_drops)}, qnn_layers={qnn_layers}."
+            )
+
+        for i, drop in enumerate(n_drops):
+            if isinstance(drop, bool) or not isinstance(drop, int):
+                raise TypeError(
+                    f"n_drops[{i}] must be an integer, got {type(drop)}."
+                )
+
+            if drop < 0:
+                raise ValueError(f"n_drops[{i}] must be >= 0.")
+
+        return n_drops
+
+    raise TypeError("n_drops must be either int or list[int].")
+
+
+def _get_layer_n_pairs(strategy, n_active, layer_n_drops):
+    """
+    Decide how many pooling pairs should be applied at one layer.
+
+    standard:
+        Pool every possible pair.
+
+    partial:
+        Pool at most layer_n_drops pairs.
+
+    scheduled:
+        Pool n_drops[i] pairs at layer i.
+    """
+    max_pairs = n_active // 2
+
+    if strategy == "standard":
+        return max_pairs
+
+    if strategy in ["partial", "scheduled"]:
+        return min(max_pairs, layer_n_drops)
+
+    raise ValueError(f"Unsupported pooling strategy: {strategy}")
+
+
+def _pool_active_wires_once(active_wires, strategy, layer_n_drops, keep="control"):
+    """
+    Predict which wires remain active after one pooling layer.
+    """
+    n_active = len(active_wires)
+
+    n_pairs = _get_layer_n_pairs(
+        strategy=strategy,
+        n_active=n_active,
+        layer_n_drops=layer_n_drops,
+    )
+
+    if n_pairs <= 0:
+        return active_wires
+
+    new_active_wires = []
+
+    for pair_idx in range(n_pairs):
+        control = active_wires[2 * pair_idx]
+        target = active_wires[2 * pair_idx + 1]
+
+        if keep == "control":
+            new_active_wires.append(control)
+        elif keep == "target":
+            new_active_wires.append(target)
+        else:
+            raise ValueError(f"Unsupported keep={keep}")
+
+    unpooled_start = 2 * n_pairs
+    new_active_wires.extend(active_wires[unpooled_start:])
+
+    return new_active_wires
+
+
+def _compute_final_active_wires(
+    n_qubits,
+    qnn_layers,
+    strategy,
+    n_drops,
+    keep="control",
+):
+    """
+    Compute final active wires after all pooling layers.
+    """
+    n_drops_per_layer = _normalize_n_drops(n_drops, qnn_layers)
+
+    active_wires = list(range(n_qubits))
+
+    for i in range(qnn_layers):
+        active_wires = _pool_active_wires_once(
+            active_wires=active_wires,
+            strategy=strategy,
+            layer_n_drops=n_drops_per_layer[i],
+            keep=keep,
+        )
+
+    return active_wires
+
+
+def _compute_active_dims_per_layer(
+    n_qubits,
+    qnn_layers,
+    strategy,
+    n_drops,
+    keep="control",
+):
+    """
+    Compute number of active wires before each VQC layer.
+
+    Example:
+        n_qubits = 8
+        qnn_layers = 4
+        strategy = "scheduled"
+        n_drops = [1, 2, 1, 0]
+
+    active_dims could become:
+        [8, 7, 5, 4]
+    """
+    n_drops_per_layer = _normalize_n_drops(n_drops, qnn_layers)
+
     active_wires = list(range(n_qubits))
     active_dims = []
 
-    for _ in range(qnn_layers):
+    for i in range(qnn_layers):
         active_dims.append(len(active_wires))
 
-        if strategy == "partial":
-            n_pairs = min(len(active_wires) // 2, n_drops)
-        else:
-            n_pairs = len(active_wires) // 2
-
-        new_active = []
-        for p in range(n_pairs):
-            c = active_wires[2 * p]
-            t = active_wires[2 * p + 1]
-            new_active.append(c if keep == "control" else t)
-
-        remaining = active_wires[2 * n_pairs:]
-        new_active.extend(remaining)
-        active_wires = new_active
+        active_wires = _pool_active_wires_once(
+            active_wires=active_wires,
+            strategy=strategy,
+            layer_n_drops=n_drops_per_layer[i],
+            keep=keep,
+        )
 
     return active_dims
-
-def _compute_final_active_wires(n_qubits, qnn_layers, strategy, n_drops=2, keep="control"): 
-    active_wires=list(range(n_qubits))
-
-    for _ in range(qnn_layers): 
-        if strategy == "partial": 
-            n_pairs = min(len(active_wires)//2, n_drops)
-        else: 
-            n_pairs = len(active_wires)//2
-        new_active = []
-        for p in range(n_pairs): 
-            c = active_wires[2*p] 
-            t = active_wires[2*p+1] 
-            new_active.append(c if keep == "control" else t)
-        remaining=active_wires[2*n_pairs:]
-        new_active.extend(remaining)
-        active_wires = new_active
-    return active_wires
