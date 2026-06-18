@@ -1,10 +1,9 @@
 env: 
-  name: LunarLander-v3
+  name: Hopper-v5
   max_episode_steps: 0
   reward_scaler: 1.0
   action_lim: 1.0 
   kwargs: {
-    continuous: true
   }
   
 train: 
@@ -30,10 +29,10 @@ train:
   
   QPU_device: lightning.qubit
   torch_device: cpu
-  qnn_layers: 10
+  qnn_layers: 14
   qnn_type  : PoolingVQC 
   pooling_type: selection_scheduled
-  n_drops: [0,1,0,1,0,1,0,1,0,1]
+  n_drops: [0,1,0,1,0,1,1,1,1,1,1,1,1,1]
   rsample: true 
   seed: 42
 
@@ -56,7 +55,7 @@ train:
   output_act_post_actor: "Linear"
 
   # NOTE For QCritic
-  prenet_size_critic: [32, 10]
+  prenet_size_critic: [32, 14]
   postnet_size_critic: [32] 
   hidden_size_actor: [256, 256] 
 

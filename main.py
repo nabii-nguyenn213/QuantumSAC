@@ -151,18 +151,17 @@ if __name__ == "__main__":
             exp = ClassicalSACExperiment(config)
         else:
             exp = ClassicalSACExperiment(config, rank=get_rank())
-        exp.run()
 
     elif train_type.lower() == "quantum":
         if get_world_size() == 1:
             exp = QuantumSACExperiment(config)
         else:
             exp = QuantumSACExperiment(config, rank=get_rank())
-        exp.run()
 
     else:
         raise ValueError(f"Unsupported train type {train_type}")
-
+    print(f"[resume] Resume training with {exp.agent}")
+    exp.run()
     end_time = time.perf_counter() - start_time
     if get_world_size() == 1:
         print(f"Total runtime : {end_time}s")
