@@ -1,24 +1,11 @@
 import os 
-# NOTE : Comment these lines if run with MPI 
-n = os.cpu_count()
-os.environ["OMP_NUM_THREADS"] = str(n)
-os.environ["MKL_NUM_THREADS"] = str(n)
-os.environ["OPENBLAS_NUM_THREADS"] = str(n)
-os.environ["NUMEXPR_NUM_THREADS"] = str(n)
 
-def configure_cpu_threads():
-    total_cpus = os.cpu_count() or 1
-    threads = int(os.environ.get("CPU_THREADS", total_cpus))
-    # Do not overwrite external settings if already provided
-    os.environ.setdefault("OMP_NUM_THREADS", str(threads))
-    os.environ.setdefault("MKL_NUM_THREADS", str(threads))
-    os.environ.setdefault("OPENBLAS_NUM_THREADS", str(threads))
-    os.environ.setdefault("NUMEXPR_NUM_THREADS", str(threads))
-    # Better CPU pinning behavior for OpenMP workloads
-    os.environ.setdefault("OMP_PROC_BIND", "spread")
-    os.environ.setdefault("OMP_PLACES", "cores")
-    return threads
-CPU_THREADS = configure_cpu_threads()
+CPU_THREADS = int(os.environ.get("CPU_THREADS", "1"))
+
+os.environ.setdefault("OMP_NUM_THREADS", str(CPU_THREADS))
+os.environ.setdefault("MKL_NUM_THREADS", str(CPU_THREADS))
+os.environ.setdefault("OPENBLAS_NUM_THREADS", str(CPU_THREADS))
+os.environ.setdefault("NUMEXPR_NUM_THREADS", str(CPU_THREADS))
 
 import time
 import argparse

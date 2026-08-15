@@ -25,10 +25,10 @@ train:
   init_alpha: 0.2
   target_entropy: auto
   show_tb: true 
-  device: cpu
+  device: cuda
   
-  QPU_device: lightning.qubit
-  torch_device: cpu
+  QPU_device: lightning.gpu
+  torch_device: cuda
   qnn_layers: 14
   qnn_type  : PoolingVQC 
   pooling_type: selection_scheduled
@@ -69,7 +69,7 @@ train:
 
 eval:
   eval_every: 5000
-  save_every: 5000
+  save_every: 4000
   log_every: 500
   eval_episodes: 3
 

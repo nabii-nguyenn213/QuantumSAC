@@ -10,8 +10,28 @@ class QSACAgent:
     def __init__(self, config): 
         self.config = config 
         self.device = config["train"]["device"]
-        if self.device == "auto": 
+
+        if self.device == "auto":
             self.device = "cuda" if torch.cuda.is_available() else "cpu"
+
+        if str(self.device).startswith("cuda") and not torch.cuda.is_available():
+            raise RuntimeError(
+                "CUDA was requested but torch.cuda.is_available() is False. "
+                "Check your NVIDIA driver and CUDA-enabled PyTorch installation."
+            )
+
+        self.device = torch.device(self.device)
+
+        if self.device.type == "cuda":
+            gpu_index = self.device.index
+            if gpu_index is None:
+                gpu_index = torch.cuda.current_device()
+
+            print(
+                f"[GPU] PyTorch device: cuda:{gpu_index} "
+                f"({torch.cuda.get_device_name(gpu_index)})"
+            )
+
         self.gamma = config["train"]["gamma"]
         self.tau   = config["train"]["tau"]
         self.seed = config["train"].get("seed", 42)
@@ -26,7 +46,18 @@ class QSACAgent:
         self.n_drops = config["train"].get("n_drops", 2)
 
         self.QPU_device = config["train"]["QPU_device"]
-        self.torch_device = config["train"].get("torch_device", "cpu")
+
+        self.torch_device = config["train"].get(
+            "torch_device",
+            "cuda" if self.device.type == "cuda" else "cpu"
+        )
+
+        if self.QPU_device == "lightning.gpu" and self.device.type != "cuda":
+            raise RuntimeError(
+                "QPU_device='lightning.gpu' should be used together with "
+                "train.device='cuda' for GPU-optimized QSAC training."
+            )
+
         self.rsample = config["train"].get("rsample", True) 
 
         self.actor_lr = config["train"]["optimizer"]["actor_lr"]

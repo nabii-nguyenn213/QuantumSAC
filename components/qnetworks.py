@@ -359,7 +359,7 @@ class HybridModel(nn.Module):
             mixing_seed=mixing_seed
         )
 
-        if QPU_device == "lightning.qubit":
+        if QPU_device in ("lightning.qubit", "lightning.gpu"):
             qnode = qml.QNode(
                 VQC,
                 dev,
@@ -416,15 +416,27 @@ class HybridModel(nn.Module):
                 w_scale=1e-3
             )
 
+    # def forward(self, x):
+    #     if self.prenet is not None:
+    #         x = self.prenet(x)
+    #
+    #     x = self.qlayer(x)
+    #     x = self.postnet(x)
+    #
+    #     return x
+
     def forward(self, x):
         if self.prenet is not None:
             x = self.prenet(x)
-
         x = self.qlayer(x)
+        post_param = next(self.postnet.parameters())
+        if x.device != post_param.device or x.dtype != post_param.dtype:
+            x = x.to(
+                device=post_param.device,
+                dtype=post_param.dtype
+            )
         x = self.postnet(x)
-
         return x
-
 
 class QuantumHybridActor(nn.Module):
     def __init__(
