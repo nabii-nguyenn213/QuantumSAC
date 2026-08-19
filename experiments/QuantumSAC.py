@@ -191,6 +191,10 @@ class QuantumSACExperiment(BaseExperiment):
         self.logger.info(f"Initialized QuantumSACExperiment on {self.env_id}")
         self.logger.info(f"Rank {self.rank} using seed {self.seed}")
 
+        # Wall-clock checkpoint timer.
+        # Starts fresh for every HPCC job, including resumed jobs.
+        next_time_save = time.monotonic() + self.save_every_seconds
+
         try:
             while self.global_step < self.total_timesteps:
                 if self.global_step < self.learning_start:
@@ -230,12 +234,77 @@ class QuantumSACExperiment(BaseExperiment):
                         print_to_console=(self.rank is None or self.rank == 0),
                     )
 
-                if self.global_step > 0 and self.global_step % self.save_every == 0:
-                    ckpt_path = os.path.join(self.ckpt_dir, f"qsac_step_{self.global_step}.pt")
-                    self._save(ckpt_path)
-                    self.logger.log_checkpoint(ckpt_path, step=self.global_step, kind="checkpoint")
+                # if self.global_step > 0 and self.global_step >= self.learning_start and (self.global_step - self.learning_start) % self.save_every == 0:
+                #     ckpt_path = os.path.join(self.ckpt_dir, f"qsac_step_{self.global_step}.pt")
+                #     self._save(ckpt_path)
+                #     self.logger.log_checkpoint(ckpt_path, step=self.global_step, kind="checkpoint")
 
-                if self.global_step > 0 and self.global_step % self.eval_every == 0:
+                # ============================================================
+                # CHECKPOINTING
+                # ============================================================
+
+                # 1. Step-based checkpoint
+                # Start checkpointing from learning_start.
+                step_save_due = (
+                    self.global_step >= self.learning_start
+                    and
+                    (self.global_step - self.learning_start) % self.save_every == 0
+                )
+
+                # 2. Wall-clock checkpoint
+                now = time.monotonic()
+
+                time_save_due = (
+                    self.save_every_seconds > 0
+                    and now >= next_time_save
+                )
+
+                # Save once if either condition is satisfied
+                if step_save_due or time_save_due:
+
+                    ckpt_path = os.path.join(
+                        self.ckpt_dir,
+                        f"qsac_step_{self.global_step}.pt"
+                    )
+
+                    save_start = time.monotonic()
+
+                    self._save(ckpt_path)
+
+                    save_duration = time.monotonic() - save_start
+
+                    if step_save_due and time_save_due:
+                        trigger = "step+time"
+                    elif step_save_due:
+                        trigger = "step"
+                    else:
+                        trigger = "time"
+
+                    self.logger.info(
+                        f"[CHECKPOINT] "
+                        f"step={self.global_step} "
+                        f"trigger={trigger} "
+                        f"save_time={save_duration:.2f}s"
+                    )
+
+                    self.logger.log_checkpoint(
+                        ckpt_path,
+                        step=self.global_step,
+                        kind="checkpoint"
+                    )
+
+                    # Only advance the wall-clock schedule when the
+                    # time-based checkpoint was actually due.
+                    if time_save_due:
+                        next_time_save += self.save_every_seconds
+
+                        # Avoid immediately saving again if training/save
+                        # was delayed by more than one interval.
+                        while next_time_save <= time.monotonic():
+                            next_time_save += self.save_every_seconds
+
+
+                if self.global_step > 0 and self.global_step>=self.learning_start and (self.global_step-self.learning_start) % self.eval_every == 0:
                     avg_return = self.evaluate()
                     is_best = self.logger.log_eval(self.global_step, avg_return)
                     self.best_eval_return = self.logger.best_eval_return

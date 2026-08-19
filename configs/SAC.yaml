@@ -1,9 +1,11 @@
 env:
-  name: Pendulum-v1
+  name: LunarLander-v3
   max_episode_steps: 0
   reward_scaler: 1.0
-  action_lim: 2.0 
-  kwargs: {}
+  action_lim: 1.0 
+  kwargs: {
+    continuous: true,
+  }
     # forward_reward_weight: 1.0
     # ctrl_cost_weight: 0.001
     # healthy_reward: 1.0
@@ -11,8 +13,8 @@ env:
 
 train:
   run_name: SAC_${env.name}
-  total_timesteps: 50000
-  memory_size: 10000
+  total_timesteps: 150000
+  memory_size: 200000
   batch_size: 32
   optimizer:
     name: Adam
@@ -24,8 +26,8 @@ train:
   alpha: 0.2
   show_tb: true
   device: auto
-  hidden_size_actor: [32, 32]
-  hidden_size_critic: [32, 32]
+  hidden_size_actor: [128, 128]
+  hidden_size_critic: [256, 256]
   seed: 42
   gradient_step: 1
 
@@ -36,8 +38,8 @@ eval:
   eval_episodes: 10
 
 normalizer:
-  normalize_obs: false 
-  obs_norm_clip: 10.0
+  normalize_obs: true 
+  obs_norm_clip: 5.0
   obs_norm_epsilon: 1.0e-8
 
 dir:

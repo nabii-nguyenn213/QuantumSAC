@@ -69,7 +69,12 @@ train:
 
 eval:
   eval_every: 5000
+<<<<<<< Updated upstream
   save_every: 5000
+=======
+  save_every: 4000
+  save_every_hours: 12
+>>>>>>> Stashed changes
   log_every: 500
   eval_episodes: 3
 
