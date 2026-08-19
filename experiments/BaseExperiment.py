@@ -53,7 +53,7 @@ class BaseExperiment(ABC):
         # -----------------------------
         self.eval_every = int(self._get("eval.eval_every", self._get("train.eval_every", 5000)))
         self.save_every = int(self._get("eval.save_every", self._get("train.save_every", 5000)))
-        self.save_every_hours = int(self._get("eval.save_every_hours", self._get("train.save_every_hours, 12")))
+        self.save_every_hours = int(self._get("eval.save_every_hours", self._get("train.save_every_hours", 12)))
         self.save_every_seconds = self.save_every_hours *  60 * 60
         self.log_every = int(self._get("eval.log_every", self._get("train.log_every", 1000)))
         self.eval_episodes = int(self._get("eval.eval_episodes", self._get("train.eval_episodes", 5)))
