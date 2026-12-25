@@ -1,25 +1,20 @@
 env:
-  name: LunarLander-v3
+  name: InvertedPendulum-v5
   max_episode_steps: 0
   reward_scaler: 1.0
-  action_lim: 1.0 
+  action_lim: 3.0 
   kwargs: {
-    continuous: true,
   }
-    # forward_reward_weight: 1.0
-    # ctrl_cost_weight: 0.001
-    # healthy_reward: 1.0
-    # reset_noise_scale: 0.005
 
 train:
   run_name: SAC_${env.name}
   total_timesteps: 150000
   memory_size: 200000
-  batch_size: 32
+  batch_size: 64
   optimizer:
     name: Adam
     actor_lr: 0.003
-    critic_lr: 0.003
+    critic_lr: 0.005
   learning_start: 5000
   tau: 0.005
   gamma: 0.99
@@ -27,7 +22,7 @@ train:
   show_tb: true
   device: auto
   hidden_size_actor: [128, 128]
-  hidden_size_critic: [256, 256]
+  hidden_size_critic: [14, 12]
   seed: 42
   gradient_step: 1
 
