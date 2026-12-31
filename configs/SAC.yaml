@@ -1,31 +1,28 @@
 env:
-  name: Pendulum-v1
+  name: InvertedPendulum-v5
   max_episode_steps: 0
   reward_scaler: 1.0
-  action_lim: 2.0 
-  kwargs: {}
-    # forward_reward_weight: 1.0
-    # ctrl_cost_weight: 0.001
-    # healthy_reward: 1.0
-    # reset_noise_scale: 0.005
+  action_lim: 3.0 
+  kwargs: {
+  }
 
 train:
   run_name: SAC_${env.name}
-  total_timesteps: 50000
-  memory_size: 10000
-  batch_size: 32
+  total_timesteps: 150000
+  memory_size: 200000
+  batch_size: 64
   optimizer:
     name: Adam
     actor_lr: 0.003
-    critic_lr: 0.003
+    critic_lr: 0.005
   learning_start: 5000
   tau: 0.005
   gamma: 0.99
   alpha: 0.2
   show_tb: true
   device: auto
-  hidden_size_actor: [32, 32]
-  hidden_size_critic: [32, 32]
+  hidden_size_actor: [128, 128]
+  hidden_size_critic: [14, 12]
   seed: 42
   gradient_step: 1
 
@@ -36,8 +33,8 @@ eval:
   eval_episodes: 10
 
 normalizer:
-  normalize_obs: false 
-  obs_norm_clip: 10.0
+  normalize_obs: true 
+  obs_norm_clip: 5.0
   obs_norm_epsilon: 1.0e-8
 
 dir:

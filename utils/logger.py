@@ -23,11 +23,18 @@ from utils.helper import ensure_dir
 
 
 class Logger:
-    def __init__(self, config, logdir=None, tb_dir=None, run_name="ClassicalSAC", config_to_save=None):
+    def __init__(
+        self,
+        config,
+        logdir=None,
+        tb_dir=None,
+        run_name="ClassicalSAC",
+        config_to_save=None,
+        resume=False,
+    ):
         self.config = config
-        self.config_to_save = self._freeze_config(
-            config if config_to_save is None else config_to_save
-        )
+        self.resume = bool(resume)
+        self.config_to_save = None if config_to_save is None else self._freeze_config(config_to_save)
 
         self.run_name = run_name
         self.start_time = time.time()
@@ -40,8 +47,13 @@ class Logger:
         ensure_dir(self.log_dir)
         ensure_dir(self.tb_dir)
 
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.run_id = f"{run_name}_{timestamp}"
+        if self.resume:
+            # Reuse existing run folder name
+            self.run_id = os.path.basename(os.path.normpath(self.log_dir))
+        else:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            self.run_id = f"{run_name}_{timestamp}"
+
         self.text_log_path = os.path.join(self.log_dir, f"{self.run_id}.log")
         self.train_csv_path = os.path.join(self.log_dir, f"{self.run_id}_train.csv")
         self.episode_csv_path = os.path.join(self.log_dir, f"{self.run_id}_episode.csv")
@@ -54,7 +66,11 @@ class Logger:
 
         self._init_files()
         self.save_config()
-        self.info(f"Logger initialized: {self.run_id}")
+
+        if self.resume:
+            self.info(f"[RESUME MODE] Continuing logger for run: {self.run_id}")
+        else:
+            self.info(f"Logger initialized: {self.run_id}")
 
         if self.writer is None and self.show_tb:
             self.info("TensorBoard requested but unavailable. Install tensorboard to enable it.")
@@ -69,6 +85,9 @@ class Logger:
         return copy.deepcopy(cfg)
 
     def update_config_to_save(self, config_to_save):
+        if config_to_save is None:
+            self.config_to_save = None
+            return
         self.config_to_save = self._freeze_config(config_to_save)
         self.save_config()
 
@@ -126,6 +145,10 @@ class Logger:
             return x
 
     def save_config(self):
+        # Resume mode should not overwrite old saved config
+        if self.config_to_save is None:
+            return
+
         try:
             if yaml is not None:
                 with open(self.config_save_path, "w", encoding="utf-8") as f:

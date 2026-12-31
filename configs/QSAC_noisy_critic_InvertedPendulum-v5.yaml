@@ -1,0 +1,103 @@
+env:
+  name: InvertedPendulum-v5
+  max_episode_steps: 0
+  kwargs: {}
+
+train:
+  # Noisy counterpart of the clean InvertedPendulum-v5 quantum-critic run.
+  run_name: QSAC_NoisyCritic_${env.name}
+  mode: Critic
+  total_timesteps: 150000
+  memory_size: 200000
+  batch_size: 64
+
+  optimizer:
+    name: Adam
+    actor_lr: 0.0003
+    critic_lr: 0.0005
+    alpha_lr: 0.0003
+
+  learning_start: 5000
+  tau: 0.005
+  gamma: 0.99
+  alpha: 0.2
+  auto_entropy: true
+  init_alpha: 0.2
+  target_entropy: auto
+  show_tb: true
+  device: cpu
+
+  # Noisy runner uses default.mixed internally.
+  QPU_device: default.mixed
+  torch_device: cpu
+
+  # EXACT quantum-critic architecture from the uploaded clean config.
+  qnn_layers: 6
+  qnn_type: PoolingVQC
+  pooling_type: mod_c_partial
+  n_drops: 1
+  rsample: true
+  seed: 42
+
+  # FullQSAC only; not used by mode: Critic.
+  qnn_layers_fullqsac:
+    qnn_layers_actor: 5
+    qnn_layers_critic: 20
+
+  # Actor-side fields retained for config compatibility.
+  prenet_size_actor: []
+  postnet_size_actor: [16]
+  hidden_size_critic: [256, 256]
+
+  hidden_act_cri: ReLU
+  hidden_act_pre_actor: ReLU
+  hidden_act_post_actor: ReLU
+  output_act_cri: Linear
+  output_act_pre_actor: Linear
+  output_act_post_actor: Linear
+
+  # Quantum critic + classical actor.
+  prenet_size_critic: [16, 4]
+  postnet_size_critic: [16]
+  hidden_size_actor: [256, 256]
+
+  hidden_act_actor: ReLU
+  output_act_actor: Linear
+  hidden_act_pre_cri: ReLU
+  hidden_act_post_cri: ReLU
+  output_act_pre_cri: Linear
+  output_act_post_cri: Linear
+
+noise:
+  enabled: true
+
+  # Same synthetic hardware-like noise levels as the noisy actor experiment.
+  depolarizing_prob: 0.005
+  amplitude_damping: 0.002
+  phase_damping: 0.002
+  readout_bitflip: 0.01
+
+  # Recommended for the 150k-step training run.
+  # null keeps noisy density-matrix simulation with analytic expectations.
+  # If set to a finite value such as 1024, the runner automatically switches
+  # from backprop to parameter-shift.
+  shots: 1024
+
+eval:
+  eval_every: 5000
+  save_every_hours: 12
+  log_every: 500
+  eval_episodes: 3
+
+normalizer:
+  normalize_obs: true
+  obs_norm_clip: 5.0
+  obs_norm_epsilon: 1.0e-8
+
+dir:
+  root: .
+  log: ${dir.root}/logs/log/QuantumNoisyCritic/${env.name}
+  ckpt: ${dir.root}/results/checkpoints/QuantumNoisyCritic/${env.name}
+  model: ${dir.root}/results/models/QuantumNoisyCritic/${env.name}
+  best: ${dir.root}/results/best/QuantumNoisyCritic/${env.name}
+  tensorboard: ${dir.root}/logs/tensorboard_logs/QuantumNoisyCritic/${env.name}

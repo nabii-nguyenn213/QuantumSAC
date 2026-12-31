@@ -345,7 +345,7 @@ class Plotter:
             plt.close(fig)
         return fig, ax
 
-    def plot_episode_return_all(self, smooth_window=20, legends=None):
+    def plot_episode_return_all(self, smooth_window=20, legends=None, title="Episode Return Comparison"):
         csv_files = sorted(self.csv_dir.glob("*tag-episode_return*.csv"))
 
         fig, ax = plt.subplots(figsize=self.default_figsize)
@@ -367,7 +367,7 @@ class Plotter:
 
         ax.set_xlabel(auto_xlabel)
         ax.set_ylabel("Episode Return")
-        ax.set_title("Episode Return Comparison")
+        ax.set_title(title)
         ax.legend(frameon=False)
 
         fig.tight_layout()
@@ -428,8 +428,8 @@ class Plotter:
 
 def get_parser(): 
     args = argparse.ArgumentParser()
-    args.add_argument("--csv", type=str, default="results/plots/csv/Quantum/LunarLander-v3")
-    args.add_argument("--save", type=str, default="results/plots/figures/Quantum/LunarLander-v3")
+    args.add_argument("--csv", type=str, default="results/run_on_server/Hopper-v5/")
+    args.add_argument("--save", type=str, default="results/run_on_server/plots/Hopper-v5/")
     return args.parse_args()
 
 if __name__ == "__main__":
@@ -453,7 +453,7 @@ if __name__ == "__main__":
 
     # plotter.plot_group("returns")
 
-    plotter.plot_metric("run-.-tag-episode_return.csv")
+    plotter.plot_metric("run-.-tag-episode_return.csv", smooth_window = 0)
     # plotter.plot_metric("run-.-tag-episode_return_2.csv")
     # plotter.plot_metric("run-.-tag-episode_return_3.csv")
     # plotter.plot_metric("run-.-tag-episode_return_4.csv")
@@ -462,4 +462,4 @@ if __name__ == "__main__":
     #                                          "actor=[64, 64] critic=[256, 256]", 
     #                                          "actor=[256, 256] critic=[64, 64]", 
     #                                          "actor=[64, 64] critic=[64, 64]"
-    #                                          ]) 
+    #                                          ], title="Walker2d-v5 Episode Returns") 

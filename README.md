@@ -125,6 +125,43 @@ tensorboard --logdir=logs/tensorboard_logs/Quantum/LunarLander-v3/QSAC_LunarLand
 ```bash
 ```
 
+## Use cpu16-training branch
+
+### If you already cloned the repo 
+Go to the project folder 
+```bash 
+cd QuantumSAC 
+```
+```bash 
+git fetch origin 
+git switch -c cpu16-training origin/cpu16-training
+git pull
+```
+### If the branch already exists locally 
+```bash 
+git switch cpu16-training
+git pull
+```
+
+### If you have not cloned the repo yet 
+```bash 
+git clone -b cpu16-training https://github.com/nabii-nguyenn213/QuantumSAC.git
+cd QuantumSAC
+```
+### Check current branch 
+```bash 
+git branch 
+```
+Expected output : 
+```bash
+* cpu16-training
+```
+
+### Training 
+```bash
+python main.py --agent quantum 
+```
+
 ## Environment Tested 
 - [ ] Pendulum-v1 
 - [ ] MountainCarContinuous-v0
